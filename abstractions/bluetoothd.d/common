@@ -1,0 +1,75 @@
+# Rules shared by the BlueZ bluetoothd daemon.
+#
+
+  # Program and optional external plugins
+  /usr/lib/bluetooth/ r,
+  /usr/lib/bluetooth/bluetoothd mr,
+  /usr/lib/bluetooth/plugins/ r,
+  /usr/lib/bluetooth/plugins/*.so mr,
+
+  # Configuration (read-only; bluetoothd does not modify files in /etc)
+  /etc/bluetooth/{,**} r,
+
+  # Persistent device and adapter state. BlueZ creates directories, opens
+  # storage files read-write, mmaps them, and uses flock() on them.
+  /var/lib/bluetooth/{,**} rwkml,
+
+  # SDP server UNIX socket (SDP_UNIX_PATH is /var/run/sdp upstream)
+  /run/sdp rw,
+  /var/run/sdp rw,
+
+  # systemd readiness notifications
+  /run/systemd/notify w,
+
+  # System D-Bus service
+  /run/dbus/system_bus_socket rw,
+  /var/run/dbus/system_bus_socket rw,
+  dbus (bind) bus=system name="org.bluez",
+  dbus (send, receive) bus=system,
+
+  # Capabilities matching the bluetooth.service capability bounding set
+  capability net_admin,
+  capability net_raw,
+  capability net_bind_service,
+
+  # Bluetooth HCI/L2CAP/RFCOMM, kernel netlink, and AF_ALG crypto sockets
+  network bluetooth,
+  network netlink,
+  network alg,
+
+  # Bluetooth control and HID/input devices
+  /dev/rfkill rw,
+  /dev/uhid rw,
+  /dev/uinput rw,
+  /dev/input/uinput rw,
+  /dev/misc/uinput rw,
+  /dev/hidraw[0-9]* rw,
+
+  # ALSA sequencer and config for the built-in BLE-MIDI plugin
+  /dev/snd/{,**} rw,
+  /etc/asound.conf r,
+  /etc/alsa/{,**} r,
+  /usr/share/alsa/{,**} r,
+
+  # Kernel and udev device metadata
+  / r,
+  /sys/ r,
+  /sys/bus/{,**} r,
+  /sys/module/{,**} r,
+  /sys/class/ r,
+  /sys/class/bluetooth/{,**} r,
+  /sys/class/rfkill/{,**} r,
+  /sys/class/dmi/id/chassis_type r,
+  /sys/devices/ r,
+  /sys/devices/{,**} r,
+  /proc/net/{,**} r,
+  /run/udev/ r,
+  /run/udev/data/{,**} r,
+  /run/udev/hwdb.bin r,
+  /etc/udev/udev.conf r,
+  /etc/udev/hwdb.bin r,
+  /usr/lib/udev/hwdb.bin r,
+
+  # Host identity
+  /proc/sys/kernel/hostname r,
+  /etc/machine-id r,

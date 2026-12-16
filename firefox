@@ -1,0 +1,125 @@
+abi <abi/5.0>,
+
+#include <tunables/global>
+
+@{FIREFOX_LIBDIR} = /usr/lib/firefox /usr/lib/firefox-esr
+
+# Firefox and Firefox ESR profile.
+profile firefox /usr/bin/{firefox,firefox-esr} flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+  #include <abstractions/audio>
+  #include <abstractions/nameservice>
+  #include <abstractions/user-tmp>
+  #include <abstractions/dbus-session-strict>
+  #include <abstractions/ssl_certs>
+  #include <abstractions/firefox.d/common>
+  #include <abstractions/firefox.d/browser>
+  #include <abstractions/private-files>
+  #include <local/firefox>
+
+  @{FIREFOX_LIBDIR}/{firefox,firefox-esr} mrix,
+
+  # Browser<->content/utility process tracing and signalling
+  ptrace (read, trace, readby, tracedby) peer=firefox,
+  signal (send, receive) peer=firefox,
+
+  # Crash reporter needs auxv of the dying process
+  owner @{PROC}/@{pid}/auxv r,
+
+  # Crash reporter: separate binary, child transition
+  @{FIREFOX_LIBDIR}/crashreporter rcx -> crashreporter,
+
+  # Crash helper: separate binary, child transition
+  @{FIREFOX_LIBDIR}/crashhelper rcx -> crashhelper,
+
+  # Browser <-> crash helper plumbing
+  signal (send, receive) peer=crashhelper,
+  ptrace (read, trace, readby, tracedby) peer=crashhelper,
+  unix (send, receive) type=stream peer=(label=crashhelper),
+  unix (send, receive) type=dgram peer=(label=crashhelper),
+  unix (send, receive) type=seqpacket peer=(label=crashhelper),
+
+  profile crashreporter flags=(attach_disconnected,mediate_deleted) {
+    #include <abstractions/base>
+
+    capability sys_ptrace,
+
+    # yama / dump settings probed at startup
+    @{PROC}/sys/kernel/yama/ptrace_scope r,
+    @{PROC}/sys/fs/suid_dumpable r,
+
+    @{sys}/devices/ r,
+    @{sys}/devices/system/cpu/** r,
+
+    # crashreporter: read the crashing process' /proc entries and memory
+    @{PROC}/ r,
+    @{PROC}/{@{pid},self}/ r,
+    @{PROC}/{@{pid},self}/{cmdline,stat,status,maps,mem} r,
+    @{PROC}/{@{pid},self}/fd/{,**} r,
+    @{PROC}/{@{pid},self}/fdinfo/{,**} r,
+    @{PROC}/{@{pid},self}/task/{,**} rwk,
+    /proc/sys/fs/{,nr_open} r,
+
+    @{FIREFOX_LIBDIR}/{,**} r,
+    @{FIREFOX_LIBDIR}/crashreporter rix,
+
+    # crashreporter signal / cross-process plumbing
+    signal (send, receive) set=(stop, term, int, kill) peer=firefox,
+    signal (send, receive) peer=firefox,
+    ptrace (trace, readby, tracedby) peer=firefox,
+    ptrace (read, trace) peer=firefox,
+    unix (send, receive) type=stream peer=(label=firefox),
+    unix (send, receive) type=dgram peer=(label=firefox),
+
+    # Minidump storage inside the Firefox profile directory.
+    owner "@{HOME}/.mozilla/{firefox,firefox-esr}/Crash Reports/{,**}" rwk,
+    owner @{HOME}/.mozilla/{firefox,firefox-esr}/{,**}/minidumps/{,**} rwk,
+    owner @{HOME}/.config/mozilla/{firefox,firefox-esr}/{,**} rwk,
+
+    # Crash reporter needs auxv of the dying process
+    owner @{PROC}/@{pid}/auxv r,
+  }
+
+  profile crashhelper flags=(mediate_deleted) {
+    #include <abstractions/base>
+
+    capability sys_ptrace,
+
+    # yama / dump settings probed at startup
+    @{PROC}/sys/kernel/yama/ptrace_scope r,
+    @{PROC}/sys/fs/suid_dumpable r,
+
+    @{sys}/devices/ r,
+    @{sys}/devices/system/cpu/** r,
+
+    # crashhelper: read the crashing process' /proc entries and memory
+    @{PROC}/ r,
+    @{PROC}/{@{pid},self}/ r,
+    @{PROC}/{@{pid},self}/{cmdline,stat,status,maps,mem} r,
+    @{PROC}/{@{pid},self}/fd/{,**} r,
+    @{PROC}/{@{pid},self}/fdinfo/{,**} r,
+    @{PROC}/{@{pid},self}/task/{,**} rwk,
+    /proc/sys/fs/{,nr_open} r,
+
+    @{FIREFOX_LIBDIR}/{,**} r,
+    @{FIREFOX_LIBDIR}/crashhelper rix,
+    @{FIREFOX_LIBDIR}/minidump-analyzer rix,
+
+    # crashhelper signal / cross-process plumbing
+    signal (send, receive) set=(stop, term, int, kill) peer=firefox,
+    signal (send, receive) peer=firefox,
+    ptrace (trace, readby, tracedby) peer=firefox,
+    ptrace (read, trace) peer=firefox,
+    unix (send, receive) type=stream peer=(label=firefox),
+    unix (send, receive) type=dgram peer=(label=firefox),
+    unix (send, receive) type=seqpacket peer=(label=firefox),
+
+    # Minidump storage inside the Firefox profile directory.
+    owner "@{HOME}/.mozilla/{firefox,firefox-esr}/Crash Reports/{,**}" rwk,
+    owner @{HOME}/.mozilla/{firefox,firefox-esr}/{,**}/minidumps/{,**} rwk,
+    owner @{HOME}/.config/mozilla/{firefox,firefox-esr}/{,**} rwk,
+
+    # Crash helper needs auxv of the dying process
+    owner @{PROC}/@{pid}/auxv r,
+  }
+}

@@ -1,0 +1,27 @@
+# Local additions to the bluetoothd profile.
+#
+# Everything you put here is re-read on every `apparmor_parser -r`;
+# use this file over editing the main profile.
+#
+# Examples for hardware/plugin-specific access:
+#
+#   # Sony Sixaxis/DualShock USB pairing helper
+#   /dev/input/event[0-9]* rw,
+#
+#
+#   # Serial/audio integrations
+#   /dev/ttyUSB[0-9]* rw,
+#   /dev/snd/{,**} rw, 
+#   BNEP/PAN plugin uses AF_INET sockets for interface/bridge ioctls
+#   network inet stream,
+#   network inet dgram,
+#
+#   # UNIX sockets: D-Bus transport, SDP server, and internal IPC
+#   unix (create, bind, listen, accept, connect, send, receive, getattr, getopt, setopt, shutdown) type=stream,
+#   unix (create, bind, listen, accept, connect, send, receive, getattr, getopt, setopt, shutdown) type=seqpacket,
+#   unix (create, bind, connect, send, receive, getattr, getopt, setopt, shutdown) type=dgram,
+#   
+#   # Allow the daemon to trace itself (backtrace/crash handling)
+#   # ptrace (read, trace, readby, tracedby) peer=@{profile_name},
+# Extra vendor tools or debug data
+  /var/log/bluetoothd.log rwk,

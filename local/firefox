@@ -1,0 +1,69 @@
+# Local additions to the firefox profile (shared by Firefox and Firefox ESR).
+#
+# Everything you put here is re-read on every `apparmor_parser -r`,
+# Use this file over editing the main profile.
+#
+
+  # Hardware video acceleration devices
+  /dev/media[0-9]* rw,
+
+  # Webcam access
+  /dev/video[0-9]* rwk,
+
+  # Default: downloads and uploads
+  owner @{HOME}/ r,
+  owner @{HOME}/{P,p}ublic/{,**} r,
+  owner @{HOME}/{D,d}ownloads/{,**} rw,
+  owner @{HOME}/{P,p}ictures/{,**} rw,
+
+  # KDE/GNOME recent-documents
+  owner @{HOME}/.local/share/ r,
+  owner @{HOME}/.local/share/RecentDocuments/ rw,
+  owner @{HOME}/.local/share/RecentDocuments/** rwk,
+  owner @{HOME}/.local/share/recently-used.xbel{,.*} rwk,
+
+  # Firefox temp files and mmapped cache files
+  owner /tmp/** mr,
+
+  /etc/os-release r,
+
+  # Hardware
+  #/etc/udev/udev.conf r,
+  /sys/devices/system/cpu/cpu*/cpufreq/cpuinfo_max_freq r,
+  /sys/devices/pci[0-9]*/**/{class,device,irq,resource,vendor,removable,uevent} r,
+  /sys/devices/pci[0-9]*/**/block/*/size r,
+  /sys/devices/virtual/block/**/{removable,uevent,size} r,
+
+  deny /run/udev/data/** r,
+
+  # Applications Firefox may launch to open downloaded files.
+  #/usr/bin/zathura rix,
+  #/usr/bin/mpv rix,
+
+  # Binaries
+  /usr/bin/xdg-desktop-menu ixr,
+  /usr/bin/xdg-icon-resource ixr,
+
+  /usr/bin/basename ixr,
+  /usr/bin/cut ixr,
+  /bin/mkdir ixr,
+  /bin/readlink ixr,
+  /bin/rm ixr,
+  /bin/touch ixr,
+  /bin/cp ixr,
+  /bin/cat ixr,
+  /bin/mktemp ixr,
+
+  /bin/ps Uxr,
+
+  # Helpers
+  /usr/bin/{exo,gnome,gvfs,xdg}-open ixr,
+  /usr/bin/kde-open{,5} ixr,
+  /usr/bin/kdialog ixr,
+
+  # xfce
+  /usr/lib/@{multiarch}/xfce4/exo-1/exo-helper-1 ixr,
+#
+#   # Files in extra download locations
+#   owner @{HOME}/extras/{,**} rw,
+#

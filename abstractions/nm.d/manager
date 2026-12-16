@@ -1,0 +1,108 @@
+# Rules needed only by the main NetworkManager daemon.
+
+  # Configuration
+  /etc/NetworkManager/{,**} r,
+  /etc/NetworkManager/dispatcher.d/{,**} rix,   # dispatcher scripts are execed
+  /etc/NetworkManager/system-connections/{,**} rwk,   # connection profiles
+  /etc/resolv.conf rwk,                          # rewritten on every link change
+  /etc/resolv.conf.dnsmasq rwk,
+  /etc/hosts rwk,
+  /etc/networks r,
+  /etc/protocols r,
+  /etc/services r,
+  /etc/nsswitch.conf r,
+  /etc/machine-id r,
+  /etc/hostname r,
+
+  # Persistent runtime state (needsCap persist across boots for FIPS etc.)
+  /var/lib/NetworkManager/{,**} rwk,
+
+  # Root directory listing and kernel command line
+  / r,
+  /proc/cmdline r,
+
+  # Logging to journal is done via stdout (journald), fine by default
+  /dev/log w,                                     # syslog fallback
+
+  # Systemd integration
+  /run/systemd/notify w,
+
+  # System D-Bus socket (D-Bus policy is configured above)
+  /run/dbus/system_bus_socket rw,
+
+  # udev device metadata
+  /run/udev/data/{,*} r,
+
+  # The power of the box: NM reconfigures the kernel
+  network netlink raw,                            # rtnetlink, uevents
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+  network inet raw,                               # DHCP on some setups
+  network inet6 raw,
+  network packet raw,                             # AF_PACKET listening
+  network packet dgram,                           # AF_PACKET link monitoring
+
+  capability net_admin,      # ifaces, addresses, routes, firewall-ish ops
+  capability net_raw,        # raw sockets for DHCP link detection
+  capability net_bind_service,  # bind to DHCP port 67/68
+  capability sys_module,     # kernel module autoloading (rarely needed)
+  capability dac_override,   # chown resolv.conf and ifup/down scripts
+  capability kill,           # send signals to owned processes only
+  capability audit_write,    # selinux-style audit records
+  capability bpf,            # BPF-based link/neighbor monitoring
+
+  # Talking to kernel modules for protocol support
+  @{sys}/module/** r,
+
+  # Reading device and link state
+  @{sys}/bus/ r,
+  @{sys}/class/ r,
+  @{sys}/class/net/ r,
+  @{sys}/class/rfkill/ r,
+  @{sys}/class/rfkill/{,**} r,
+  @{sys}/devices/ r,
+  @{sys}/devices/** r,
+  @{sys}/devices/**/net/{,**} r,
+  @{sys}/devices/**/ieee80211/{,**} r,
+  @{sys}/devices/**/rfkill*/{,**} rw,     # rfkill soft-block toggling
+  @{sys}/firmware/acpi/tables r,         # WWAN/firmware quirks detection
+  @{PROC}/net/{,**} r,
+  @{PROC}/sys/net/{,**} rwk,               # write sysctls per-interface
+  owner @{PROC}/{@{pid},self}/fd/ r,
+  @{PROC}/[0-9]*/stat r,
+  owner @{PROC}/{@{pid},self}/stat r,
+
+  # Kernel module autoloading helper
+  /sbin/modprobe rix,
+  /usr/bin/modprobe rix,
+
+  # DBus on the system bus: NM owns org.freedesktop.NetworkManager*
+  dbus (send, receive) bus=system,
+  dbus (bind) bus=system name="org.freedesktop.NetworkManager**",
+
+  # PolicyKit checks for privileged operations
+  /usr/lib/polkit-1/polkit-agent-helper-[0-9]* rix,
+  /usr/bin/pkexec rix,
+
+  # WPA supplicant control socket (when NM owns wpas)
+  /run/wpa_supplicant/{,**} rw,
+
+  # Unix sockets (internal helpers / control)
+  unix (create, bind, listen, accept, connect, send, receive, getattr, getopt, setopt, shutdown) type=stream,
+  unix (create, bind, send, receive, getattr, getopt, setopt, shutdown) type=dgram,
+
+  # Helpers spawned by NetworkManager (use their own profile if present)
+  /usr/lib/NetworkManager/* PUx,
+  /{usr/,}{s,}bin/dhclient PUx,
+  /{usr/,}{s,}bin/dhcpcd PUx,
+  /{usr/,}{s,}bin/dnsmasq PUx,
+  /{usr/,}{s,}bin/resolvconf PUx,
+  /usr/libexec/nm-* PUx,
+
+  # Teamd / OpenVPN / WireGuard / strongswan integrations are separate daemons:
+  # they are launched and signalled by NM but need their own profiles if you
+  # want to confine them too.
+  signal (send) peer=unconfined,
+  signal (receive) peer=unconfined,

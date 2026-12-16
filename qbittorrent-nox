@@ -1,0 +1,16 @@
+abi <abi/5.0>,
+
+#include <tunables/global>
+
+# qBittorrent headless (qbittorrent-nox) profile.
+profile qbittorrent-nox /usr/bin/qbittorrent-nox flags=(mediate_deleted) {
+  #include <abstractions/base>
+  #include <abstractions/nameservice>
+  #include <abstractions/user-tmp>
+  #include <abstractions/ssl_certs>
+  #include <abstractions/qbittorrent.d/common>
+  #include <abstractions/private-files>
+  #include <local/qbittorrent-nox>
+
+  /usr/bin/qbittorrent-nox rix,
+}

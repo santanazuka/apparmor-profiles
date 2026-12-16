@@ -1,0 +1,15 @@
+# Rules shared by NetworkManager and its DHCP/DNS helpers.
+
+  # Sockets and runtime state
+  /run/NetworkManager/{,**} rwk,
+  /run/netns/[-a-zA-Z0-9_]* rw,          # named network namespaces (libvirt)
+  /var/run/NetworkManager/{,**} rwk,     # legacy symlink target of /run
+
+  # Devices NM manages
+  /dev/net/tun rw,                        # VPN tun/tap devices
+  /dev/ppp rw,                            # PPP links
+  /dev/rfkill rw,                         # rfkill soft-block control
+
+  # Kill file (shared with wpa_supplicant)
+  /var/run/wpa_supplicant/ w,
+  /var/run/NetworkManager/killswitch w,

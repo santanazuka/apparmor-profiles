@@ -1,0 +1,24 @@
+# Local additions to the qbittorrent-nox profile.
+#
+# Everything you put here is re-read on every `apparmor_parser -r`,
+# Use this file over editing the main profile.
+#
+
+  # Default download/seeding locations
+  owner @{HOME}/{D,d}ownloads/{,**} rwk,
+  owner @{HOME}/{P,p}ublic/{,**} r,
+
+  # Temporary files mmapped by libtorrent
+  owner /tmp/** mr,
+
+  # Hardware
+  /sys/devices/system/cpu/cpu*/cpufreq/cpuinfo_max_freq r,
+  /sys/devices/pci[0-9]*/**/{class,device,irq,resource,vendor,removable,uevent} r,
+  /sys/devices/pci[0-9]*/**/block/*/size r,
+  /sys/devices/virtual/block/**/{removable,uevent,size} r,
+
+  deny /run/udev/data/** r,
+#
+#   # Extra torrent/download locations
+#   owner /mnt/data/{,**} rwk,
+#

@@ -1,0 +1,12 @@
+# Local additions to the NetworkManager profile.
+#
+#
+#  # Dispatcher scripts writing to a custom log
+#  /var/log/network-events/ rwk,
+#
+#  # Access to a modem (ModemManager talks to this directly, but NM reads it)
+#  /run/ModemManager/ rw,
+#
+#  # Manage WireGuard interfaces with wg-quick-style config paths
+#  /etc/wireguard/{,**} r,
+

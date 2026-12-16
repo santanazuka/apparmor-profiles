@@ -1,0 +1,73 @@
+# Things the executables should never touch, even when misbehaving
+  audit deny owner @{HOME}/.ssh/{,**} mrwklx,
+  audit deny owner @{HOME}/.gnupg/{,**} mrwklx,
+
+  # System files
+  audit deny /etc/shadow{,.*} rwklmx,
+  audit deny /etc/gshadow{,.*} rwklmx,
+  audit deny /etc/ssh/ssh_host_{rsa,ecdsa,ed25519}_key{,.*} rwklmx,
+
+  # Private keys
+  audit deny @{HOME}/.ssh/{,**} rwklmx,          # private keys, authorized_keys, config
+  audit deny @{HOME}/.git-credentials rwklmx,
+  audit deny @{HOME}/.netrc rwklmx,
+  audit deny @{HOME}/.gnupg/{,**} rwklmx,        # GPG private keys, keyrings
+
+  # Cloud, Packages, DBs ...
+  audit deny @{HOME}/.aws/credentials rwklmx,
+  audit deny @{HOME}/.aws/config rwklmx,
+  audit deny @{HOME}/.kube/{,**} rwklmx,         # kubeconfig: cluster certs + tokens
+  audit deny @{HOME}/.docker/config.json rwklmx,
+  audit deny @{HOME}/.npmrc rwklmx,
+  audit deny @{HOME}/.pypirc rwklmx,
+  audit deny @{HOME}/.pgpass rwklmx,
+  audit deny @{HOME}/.my.cnf rwklmx,
+  audit deny @{HOME}/.config/gcloud/{,**} rwklmx,
+  audit deny @{HOME}/.azure/{,**} rwklmx,
+  audit deny @{HOME}/.vault-token rwklmx,
+  audit deny @{HOME}/.s3cfg rwklmx,
+  audit deny @{HOME}/.mc/{,**} rwklmx,
+  audit deny @{HOME}/.wgetrc rwklmx,
+  audit deny @{HOME}/.curlrc rwklmx,
+  audit deny @{HOME}/.config/gh/hosts.yml rwklmx,   # GitHub CLI token
+  audit deny @{HOME}/.ansible/{,**} rwklmx,
+  audit deny @{HOME}/.terraform.d/{,**} rwklmx,
+  audit deny @{HOME}/.stremio-data/{,**} rwklmx,
+
+  # History and Session files
+  audit deny @{HOME}/.*_history rwklmx,          # bash, zsh, python, mysql, psql, rediscli...
+  audit deny @{HOME}/.viminfo rwklmx,
+  audit deny @{HOME}/.lesshst rwklmx,
+  audit deny @{HOME}/.node_repl_history rwklmx,
+
+  # Project-level secrets
+  audit deny @{HOME}/**/.env{,.*} rwklmx,        # .env, .env.local, .env.production, ...
+  audit deny @{HOME}/**/*.tfstate{,.*} rwklmx,   # terraform state (plaintext secrets)
+  audit deny @{HOME}/**/*.pem rwklmx,
+  audit deny @{HOME}/**/*.key rwklmx,
+  audit deny @{HOME}/**/*.p12 rwklmx,
+  audit deny @{HOME}/**/id_rsa{,.*} rwklmx,       # keys copied outside ~/.ssh
+  audit deny @{HOME}/**/id_ed25519{,.*} rwklmx,
+  audit deny @{HOME}/**/credentials.json rwklmx,
+  audit deny @{HOME}/**/secrets.{y,ya,y}ml rwklmx,
+  audit deny @{HOME}/**/secret.{y,ya,y}ml rwklmx,
+  audit deny @{HOME}/**/.git/config r,            # remotes with embedded user:token URLs
+
+  # Local keychains
+  audit deny @{HOME}/.local/share/keyrings/{,**} rwklmx,
+  audit deny @{HOME}/.config/Code/{,**} rwklmx,  # VS Code: synced tokens/settings
+  audit deny @{HOME}/.gnome-keyring/{,**} rwklmx,
+
+  # Sys-level targets (root normally)
+  # /etc/passwd deliberately NOT denied: NSS/user-name lookup breaks almost
+  # every binary (getpwuid). Enable only for fully isolated throwaway tools:
+  # audit deny /etc/passwd r,
+
+  audit deny /etc/sudoers{,.*} rwklmx,
+  audit deny /etc/sudoers.d/{,**} rwklmx,
+  audit deny /etc/crontab rwklmx,
+  audit deny /etc/cron.*/{,**} rwklmx,
+  audit deny /etc/fstab r,                      # NAS/CIFS credentials
+  audit deny /var/log/auth.log{,.*} r,
+  audit deny /var/log/journal/{,**} r,
+

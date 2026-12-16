@@ -1,0 +1,18 @@
+abi <abi/5.0>,
+
+#include <tunables/global>
+
+# qBittorrent (Qt GUI) profile.
+profile qbittorrent /usr/bin/qbittorrent flags=(mediate_deleted) {
+  #include <abstractions/base>
+  #include <abstractions/nameservice>
+  #include <abstractions/user-tmp>
+  #include <abstractions/dbus-session-strict>
+  #include <abstractions/ssl_certs>
+  #include <abstractions/qbittorrent.d/common>
+  #include <abstractions/qbittorrent.d/gui>
+  #include <abstractions/private-files>
+  #include <local/qbittorrent>
+
+  /usr/bin/qbittorrent rix,
+}

@@ -1,0 +1,46 @@
+# Rules shared by the Stubby daemon.
+#
+
+  # Daemon binary
+  /usr/bin/stubby mr,
+
+  # Configuration (read-only)
+  /etc/stubby/stubby.yml r,
+  owner @{HOME}/.stubby.yml r,
+
+  # Static DNSSEC trust anchors
+  /etc/trusted-key.key r,
+  /etc/unbound/getdns-root.key r,
+  @{system_share_dirs}/dns/root.key r,
+
+  # Writable cache for zero-configuration DNSSEC trust anchors.
+  # Home-directory anchors (~/.getdns/root.key) are intentionally omitted:
+  # the shared private-files abstraction denies *.key under @{HOME}.
+  /var/cache/stubby/{,**} rw,
+
+  # PID file for daemon mode (-g)
+  /run/stubby.pid rw,
+  /var/run/stubby.pid rw,
+
+  # systemd readiness notification
+  /run/systemd/notify w,
+
+  # nss-systemd user/group lookups for the DynamicUser account
+  /run/systemd/userdb/ r,
+  /run/systemd/userdb/io.systemd.Multiplexer rw,
+  /run/systemd/userdb/io.systemd.DynamicUser rw,
+
+  # Bind port 53 as a non-root user (systemd AmbientCapabilities)
+  capability net_bind_service,
+
+  # Local DNS over UDP/TCP, upstream DNS-over-TLS, interface discovery
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+  network netlink raw,
+  network netlink dgram,
+
+  # Unix sockets used by NSS (nss-systemd/nscd) and sd_notify
+  unix (create, connect, send, receive, getattr, getopt, setopt, shutdown) type=stream,
+  unix (create, bind, send, receive, getattr, getopt, setopt, shutdown) type=dgram,

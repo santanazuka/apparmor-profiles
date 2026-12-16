@@ -1,0 +1,14 @@
+abi <abi/5.0>,
+
+#include <tunables/global>
+
+# Stubby local DNS-over-TLS stub resolver.
+profile stubby /usr/bin/stubby flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+  #include <abstractions/nameservice>
+  #include <abstractions/ssl_certs>
+  #include <abstractions/openssl>
+  #include <abstractions/stubby.d/common>
+  #include <abstractions/private-files>
+  #include <local/stubby>
+}

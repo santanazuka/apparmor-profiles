@@ -1,0 +1,34 @@
+# Qt GUI / desktop integration rules for qBittorrent.
+#
+
+  # X11 / Wayland
+  /tmp/.X11-unix/X[0-9]* rw,
+  owner @{HOME}/.Xauthority r,
+  owner /run/user/@{uid}/wayland-[0-9]* rw,
+  owner /run/user/@{uid}/wayland-proxy-[0-9]* rw,
+  owner /run/user/@{uid}/.mutter-Xwaylandrw.{,[0-9]+} rw,
+
+  # GPU / DRI
+  /dev/dri/ r,
+  /dev/dri/card[0-9]* rw,
+  /dev/dri/renderD[0-9]* rw,
+
+  # D-Bus: session (portals, tray, single instance) and system
+  /run/dbus/system_bus_socket rw,
+  dbus (send, receive) bus=session,
+  dbus (send, receive) bus=system,
+  dbus (bind) bus=session name="org.qbittorrent.**",
+
+  # Desktop theme/settings integration
+  owner /run/user/@{uid}/dconf/{,**} rwk,
+  owner @{HOME}/.config/dconf/ r,
+  owner @{HOME}/.config/dconf/user rwk,
+  owner @{HOME}/.config/gtk-3.0/{,**} r,
+  owner @{HOME}/.cache/gtk-3.0/{,**} rwk,
+  owner @{HOME}/.config/gtk-4.0/{,**} r,
+  owner @{HOME}/.cache/gtk-4.0/{,**} rwk,
+
+  # Recent documents and helper dialogs
+  owner @{HOME}/.local/share/RecentDocuments/ rw,
+  owner @{HOME}/.local/share/RecentDocuments/** rwk,
+  owner @{HOME}/.local/share/recently-used.xbel{,.*} rwk,

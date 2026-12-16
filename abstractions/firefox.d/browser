@@ -1,0 +1,32 @@
+# Rules for the main Firefox browser process (content/GPU/utility processes
+# inherit this profile from fork, so they see these rules too).
+
+  # Networking (browsing, DNS is covered by abstractions/nameservice)
+  network netlink raw,          # interface/route change notifications
+
+  # UDP
+  network inet dgram,
+  network inet6 dgram,
+
+  # Unix domain sockets: Wayland, X11, D-Bus transport, portals, gvfs…
+  unix (create, connect, send, receive, getattr, getopt, shutdown) type=stream,
+  unix (create, connect, send, receive, getattr, getopt, setopt, shutdown)
+       type=seqpacket,
+  unix (create, connect, send, receive, getattr, getopt, setopt, shutdown)
+       type=dgram,
+
+  # X11 / Wayland
+  /tmp/.X11-unix/X[0-9]* rw,
+  owner @{HOME}/.Xauthority r,
+  owner /run/user/@{uid}/wayland-[0-9]* rw,
+  owner /run/user/@{uid}/wayland-proxy-[0-9]* rw,
+  owner /run/user/@{uid}/.mutter-Xwaylandrw.{,[0-9]+} rw,
+
+  # Printing via CUPS
+  /run/cups/cups.sock rw,
+
+  # D-Bus on the session bus: portals, secrets, MPRIS, status notifiers, …
+  dbus (send, receive) bus=session,
+  dbus (bind) bus=session name="org.mpris.MediaPlayer2.firefox**",
+  dbus (bind) bus=session name="org.mozilla.**",
+  dbus (bind) bus=session name="org.mozilla.firefox**",

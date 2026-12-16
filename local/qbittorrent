@@ -1,0 +1,41 @@
+# Local additions to the qbittorrent GUI profile.
+#
+# Everything you put here is re-read on every `apparmor_parser -r`,
+# Use this file over editing the main profile.
+#
+
+  # Default download/seeding locations
+  owner @{HOME}/{D,d}ownloads/{,**} rwk,
+  owner @{HOME}/{P,p}ublic/{,**} r,
+  owner @{HOME}/{P,p}ictures/{,**} rw,
+
+  # Graphics devices / hardware acceleration
+  /dev/media[0-9]* rw,
+  /dev/video[0-9]* rwk,
+
+  # Temporary files mmapped by Qt/libtorrent
+  owner /tmp/** mr,
+
+  # Hardware
+  /sys/devices/system/cpu/cpu*/cpufreq/cpuinfo_max_freq r,
+  /sys/devices/pci[0-9]*/**/{class,device,irq,resource,vendor,removable,uevent} r,
+  /sys/devices/pci[0-9]*/**/block/*/size r,
+  /sys/devices/virtual/block/**/{removable,uevent,size} r,
+
+  deny /run/udev/data/** r,
+
+  # Applications qBittorrent may launch to open downloaded files.
+  #/usr/bin/zathura rix,
+  #/usr/bin/mpv rix,
+
+  # Helpers
+  /usr/bin/{exo,gnome,gvfs,xdg}-open ixr,
+  /usr/bin/kde-open{,5} ixr,
+  /usr/bin/kdialog ixr,
+
+  # xfce
+  /usr/lib/@{multiarch}/xfce4/exo-1/exo-helper-1 ixr,
+#
+#   # Extra torrent/download locations
+#   owner /mnt/data/{,**} rwk,
+#

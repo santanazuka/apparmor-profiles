@@ -1,0 +1,175 @@
+# Rules shared by every Firefox process (browser, content, GPU, utility,
+# plugin-container, crash reporter).
+#
+
+  # Capabilities
+  capability sys_ptrace,
+  capability sys_admin,
+  capability sys_chroot,
+  capability setpcap,
+  capability net_admin,
+
+  # Firefox sandbox: user namespaces
+  userns,
+  @{PROC}/sys/kernel/overflowuid r,
+  @{PROC}/sys/kernel/overflowgid r,
+  @{PROC}/sys/user/max_user_namespaces r,
+  owner @{PROC}/@{pid}/uid_map   w,
+  owner @{PROC}/@{pid}/gid_map   w,
+  owner @{PROC}/@{pid}/setgroups w,
+
+  # bwrap sandbox: private mount namespace build-out
+  mount options=(rw silent rslave) -> /,
+  mount fstype=tmpfs options=(rw nosuid nodev) tmpfs -> /tmp/,
+  mount fstype=tmpfs options=(rw nosuid nodev) tmpfs -> /newroot/{,**},
+  mount options=(rw silent rbind) /tmp/newroot/ -> /tmp/newroot/,
+  mount options=(rw rbind) -> /newroot/{,**},
+  mount fstype=proc options=(rw nosuid nodev noexec) proc -> /newroot/@{PROC}/,
+  mount options=(rw silent rbind) /oldroot/proc/ -> /proc/,
+  mount fstype=devpts options=(rw nosuid noexec) devpts -> /newroot/dev/pts/,
+  mount options=(rw silent rprivate) -> /oldroot/,
+  remount /newroot/{,**},
+  umount /,
+  umount /oldroot/,
+  pivot_root oldroot=/newroot/ /newroot/,
+  pivot_root oldroot=/tmp/oldroot/ /tmp/,
+
+  # New root build-out paths
+  /                    r,
+  /proc/               rw,          # bwrap creates /proc mountpoint in its tmpfs
+  /newroot/            rw,
+  /newroot/**          rwkl,
+  /oldroot/            r,
+  /usr/bin/true        rix,
+
+  # Process introspection
+  @{PROC}/ r,
+  @{PROC}/version r,
+  /etc/os-release r,
+  @{PROC}/sys/kernel/yama/ptrace_scope r,
+  @{PROC}/sys/fs/suid_dumpable r,
+  @{PROC}/sys/fs/inotify/max_user_watches r,
+  @{PROC}/sys/kernel/random/boot_id r,
+  /proc/cpuinfo r,
+  /proc/pressure/{,**} r,
+  /proc/sys/fs/{,nr_open} r,
+  @{PROC}/sys/vm/overcommit_memory r,
+  @{sys}/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+  @{PROC}/[0-9]*/{stat,comm,cmdline} r,
+  owner @{PROC}/{@{pid},self}/** r,
+  owner @{PROC}/@{pid}/oom_score_adj rwk,
+
+  # sysfs / hardware discovery
+  /sys/bus/ r,
+  /sys/bus/usb/devices/ r,
+  /sys/bus/pci/devices/ r,
+  /sys/class/ r,
+  @{sys}/class/drm/ r,
+  @{sys}/devices/ r,
+  @{sys}/devices/** r,
+  @{sys}/devices/system/cpu/{,**} r,
+  @{sys}/devices/pci[0-9]*/** r,
+  /sys/fs/cgroup/{,**} r,
+  /dev/ r,
+
+  # program files: ONE exec rule per path, all inside-profile (ix)
+  /usr/bin/{firefox,firefox-esr} r,          # symlink target lookup only
+  @{FIREFOX_LIBDIR}/{,**} r,
+  @{FIREFOX_LIBDIR}/{firefox,firefox-esr} mrix,  # browser + content processes re-exec here
+  @{FIREFOX_LIBDIR}/*.so* mr,
+  @{FIREFOX_LIBDIR}/omni.ja mr,
+  @{FIREFOX_LIBDIR}/browser/omni.ja mr,
+  @{FIREFOX_LIBDIR}/glxtest rix,
+  @{FIREFOX_LIBDIR}/gfxtest rix,
+  @{FIREFOX_LIBDIR}/vaapitest rix,
+  @{FIREFOX_LIBDIR}/plugin-container rix,
+  @{FIREFOX_LIBDIR}/pingsender rix,
+  @{FIREFOX_LIBDIR}/minidump-analyzer rix,
+  @{FIREFOX_LIBDIR}/crashreporter r,
+  /etc/{firefox,firefox-esr}/{,**} r,
+  /usr/share/{firefox,firefox-esr}/{,**} r,
+  /usr/share/hwdata/pnp.ids r,
+
+  # System libraries — read/mmap only, no exec
+  @{etc_ro}/ld.so.cache mr,
+  /usr/lib{,32,64}/{,**} r,
+  /usr/lib{,32,64}/*.so* mr,
+  /usr/lib{,32,64}/libstdc++.so* mr,
+  /usr/lib{,32,64}/{alsa-lib,gconv,plymouth,mesa-dri,vulkan}/{,**} mr,
+
+  # xdg chain (default-browser detection) and helpers
+  /usr/bin/{xdg-settings,xdg-mime,xdg-open} rix,
+  /usr/bin/{xprop,uname,dbus-send}          rix,
+  /usr/bin/{grep,head,cut,tr}                rix,
+  /usr/bin/bwrap                             rix,
+  /usr/lib/glycin-loaders/2+/glycin-*        rix,
+  owner @{HOME}/.cache/glycin/{,**}          rwk,
+  /usr/share/applications/mimeinfo.cache r,
+  /dev/tty rw,
+
+  # IPC / shared memory
+  /dev/shm/{,**} rwk,
+  owner /tmp/.org.mozilla.firefox{,-esr}.* rwk,
+  owner /tmp/firefox{,-esr}_* rwk,
+  owner /{dev,run}/shm/pulse-shm* m,
+
+  # GPU / DRI
+  /dev/dri/ r,
+  /dev/dri/card[0-9]* rw,
+  /dev/dri/renderD[0-9]* rw,
+
+  # Desktop environment integration
+  /run/dbus/system_bus_socket rw,
+  dbus (send, receive) bus=system,          # tighten with aa-logprof later
+
+  # dconf settings (GVFS/GNOME integration reads and writes these)
+  owner /run/user/@{uid}/dconf/{,**} rwk,
+  owner @{HOME}/.config/ r,
+  owner @{HOME}/.config/dconf/ r,
+  owner @{HOME}/.config/dconf/user rwk,
+
+  # GTK compose cache and input-method configuration
+  owner @{HOME}/.cache/gtk-3.0/{,**} rwk,
+  owner @{HOME}/.cache/gtk-4.0/{,**} rwk,
+  owner @{HOME}/.config/gtk-3.0/{,**} r,
+  owner @{HOME}/.config/gtk-4.0/{,**} r,
+
+  # VA-API hardware video acceleration
+  /etc/libva.conf r,
+
+  # fonts / icons / MIME (m = fontconfig cache)
+  /etc/fonts/{,**} r,
+  /usr/share/fonts/{,**} r,
+  /usr/share/X11/xkb/{,**} r,
+  /etc/mime.types r,
+  /usr/share/mime/mime.cache m,
+  /usr/share/icons/**/icon-theme.cache m,
+  owner @{HOME}/.local/share/mime/mime.cache m,
+  owner @{HOME}/.cache/fontconfig/{,**} rwk,
+  /var/cache/fontconfig/{,**} r,
+  owner @{HOME}/.cache/mesa_shader_cache{,_db}/{,**} rwk,
+  /etc/passwd m,
+  /usr/share/fonts/**/*.tt[cf] m,
+  /usr/share/fonts/**/*.otf m,
+  /usr/share/fonts/**/*.pfb m,
+
+  # desktop / user-facing files
+  /usr/{include,share,src}/** r,
+
+  # networking
+  network inet stream,
+  network inet6 stream,
+  network unix stream,
+  network netlink dgram,
+
+  # process control (browser <-> content/utility processes share this profile)
+  signal (send, receive) peer=firefox,
+  ptrace (read, trace, readby, tracedby) peer=firefox,
+
+  # user data (rwk: sqlite/mmap locking needs 'k')
+  owner @{HOME}/.mozilla/{firefox,firefox-esr}/{,**} rwk,
+  owner @{HOME}/.cache/mozilla/{firefox,firefox-esr}/{,**} rwk,
+  owner @{HOME}/.config/mozilla/{,**} rwk,
+  owner @{HOME}/.local/share/mozilla/{,**} rwk,
+  owner @{HOME}/.local/share/pki/ r,
+  owner @{HOME}/.local/share/pki/nssdb/{,**} rwk,

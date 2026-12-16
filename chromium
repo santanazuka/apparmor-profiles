@@ -1,0 +1,85 @@
+abi <abi/5.0>,
+
+#include <tunables/global>
+
+@{CHROM_LIBDIR} = /usr/lib/chromium
+
+# Chromium profile.
+profile chromium /usr/bin/chromium flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+  #include <abstractions/audio>
+  #include <abstractions/nameservice>
+  #include <abstractions/user-tmp>
+  #include <abstractions/dbus-session-strict>
+  #include <abstractions/ssl_certs>
+  #include <abstractions/chromium.d/common>
+  #include <abstractions/chromium.d/browser>
+  #include <abstractions/private-files>
+  #include <local/chromium>
+
+  /usr/lib/chromium/chromium rix,
+
+  # Crashpad/browser<->helper tracing.
+  ptrace (read, trace, readby, tracedby) peer=chromium,
+  ptrace (read, trace, readby, tracedby) peer=chrome_crashpad_handler,
+  signal (send, receive) peer=chrome_crashpad_handler,
+
+  # Crash reporter needs auxv of the dying process
+  owner @{PROC}/@{pid}/auxv r,
+
+  # Crashpad uses AF_UNIX SOCK_SEQPACKET
+  unix (create, connect, send, receive, getattr, getopt, setopt, shutdown)
+       type=seqpacket,
+  unix (create, connect, send, receive, getattr, getopt, setopt, shutdown)
+       type=dgram,
+
+  # Crash reporter: separate binary, child transition to the nested profile below.
+  @{CHROM_LIBDIR}/chrome_crashpad_handler rcx -> chrome_crashpad_handler,
+
+  profile chrome_crashpad_handler flags=(attach_disconnected,mediate_deleted) {
+    #include <abstractions/base>
+
+    capability sys_ptrace,
+
+    # yama / dump settings probed at startup
+    @{PROC}/sys/kernel/yama/ptrace_scope r,
+    @{PROC}/sys/fs/suid_dumpable  r,
+
+    @{sys}/devices/ r,
+    @{sys}/devices/system/cpu/** r,
+
+    # crashpad: read the crashing process' /proc entries and memory
+    @{PROC}/ r,
+    @{PROC}/{@{pid},self}/ r,
+    @{PROC}/{@{pid},self}/{cmdline,stat,status,maps,mem} r,
+    @{PROC}/{@{pid},self}/fd/{,**} r,
+    @{PROC}/{@{pid},self}/fdinfo/{,**} r,
+    @{PROC}/{@{pid},self}/task/{,**} rwk,
+    /proc/sys/fs/{,nr_open} r,
+
+    # The handler re-execs itself for each dump; ix keeps those
+    # re-execs inside THIS profile instead of a //null- subprofile
+    # (log: target="chromium//chrome_crashpad_handler//null-...").
+    # Library loads are covered by abstractions/base once we stay here.
+    @{CHROM_LIBDIR}/chrome_crashpad_handler rix,
+
+    # crashpad signal / cross-process plumbing
+    signal (send, receive) set=(stop, term, int, kill) peer=chromium,
+    signal (send, receive) set=(stop, term, int, kill) peer=chrome_crashpad_handler,
+    ptrace (trace, readby, tracedby) peer=chromium,
+    ptrace (read, trace, readby, tracedby) peer=chrome_crashpad_handler,
+
+    # Talk back to the browser
+    signal (send, receive) peer=chromium,
+    signal (send, receive) peer=chrome_crashpad_handler,
+    ptrace (read, trace) peer=chromium,
+    unix (send, receive) type=seqpacket peer=(label=chromium),
+
+    # Minidump storage inside the user data dir. crashpad stat()s the
+    # tree including new/ and attachments/ (seen in audit log).
+    owner "@{HOME}/.config/chromium/Crash Reports/{,**}" rwk,
+
+    # Crash reporter needs auxv of the dying process
+    owner @{PROC}/@{pid}/auxv r,
+  }
+}

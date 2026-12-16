@@ -1,0 +1,14 @@
+abi <abi/5.0>,
+
+#include <tunables/global>
+
+profile NetworkManager /usr/{sbin,bin}/NetworkManager flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+  #include <abstractions/nameservice>
+  #include <abstractions/ssl_certs>
+  #include <abstractions/nm.d/common>
+  #include <abstractions/nm.d/manager>
+  #include <local/NetworkManager>
+
+  /usr/{sbin,bin}/NetworkManager mr,
+}

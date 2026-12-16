@@ -1,0 +1,68 @@
+# Rules shared by qBittorrent GUI and qbittorrent-nox.
+#
+
+  # Program files and Qt/libtorrent runtime
+  /usr/bin/qbittorrent rix,
+  /usr/bin/qbittorrent-nox rix,
+  /usr/bin/python3* rix,              # optional search-tab helper
+  /usr/lib{,32,64}/{,**} r,
+  /usr/lib{,32,64}/*.so* mr,
+  /usr/lib{,32,64}/qt6/{,**} mr,
+  /usr/lib{,32,64}/qt6/plugins/{,**} mr,
+  /usr/share/{,**} r,
+  /etc/xdg/{,**} r,
+  /etc/fonts/{,**} r,
+  /etc/mime.types r,
+  /etc/ld.so.cache mr,
+  /usr/share/mime/mime.cache m,
+  /usr/share/icons/**/icon-theme.cache m,
+  owner @{HOME}/.local/share/mime/mime.cache m,
+  owner @{HOME}/.cache/fontconfig/{,**} rwk,
+  /var/cache/fontconfig/{,**} r,
+
+  # Process introspection and hardware discovery
+  /etc/os-release r,
+  / r,
+  @{PROC}/ r,
+  @{PROC}/version r,
+  @{PROC}/cpuinfo r,
+  /proc/sys/fs/{,nr_open} r,
+  @{PROC}/sys/kernel/random/boot_id r,
+  owner @{PROC}/{@{pid},self}/** r,
+  /sys/bus/ r,
+  /sys/class/ r,
+  @{sys}/devices/ r,
+  @{sys}/devices/** r,
+
+  # IPC / shared memory
+  /dev/shm/{,**} rwk,
+  owner /tmp/qbittorrent* rwk,
+
+  # Networking: BitTorrent TCP/uTP, DHT, UPnP/NAT-PMP, and Web UI
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+  network netlink raw,
+  network netlink dgram,
+  unix (create, bind, listen, accept, connect, send, receive, getattr, getopt, setopt, shutdown) type=stream,
+  unix (create, bind, send, receive, getattr, getopt, setopt, shutdown) type=dgram,
+  unix (create, bind, listen, accept, connect, send, receive, getattr, getopt, setopt, shutdown) type=seqpacket,
+
+  # Process control
+  signal (send, receive) peer=@{profile_name},
+  ptrace (read, trace, readby, tracedby) peer=@{profile_name},
+  deny ptrace (read, trace, readby, tracedby) peer=unconfined,
+
+  # User data
+  owner @{HOME}/ r,
+  owner @{HOME}/.config/ r,
+  owner @{HOME}/.config/QtProject.conf{,.*} rwk,
+  owner @{HOME}/.config/qBittorrent/{,**} rwlk,
+  owner @{HOME}/.local/ r,
+  owner @{HOME}/.local/share/ r,
+  owner @{HOME}/.local/share/qBittorrent/{,**} rwlk,
+  owner @{HOME}/.cache/ r,
+  owner @{HOME}/.cache/qBittorrent/{,**} rwk,
+  owner @{HOME}/.local/share/pki/ r,
+  owner @{HOME}/.local/share/pki/nssdb/{,**} rwk,

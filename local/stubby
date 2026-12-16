@@ -1,0 +1,19 @@
+# Local additions to the Stubby profile.
+#
+# Everything you put here is re-read on every `apparmor_parser -r`;
+# use this file over editing the main profile.
+#
+# Note: abstractions/private-files denies *.key and *.pem under @{HOME},
+# including Stubby's user-mode ~/.getdns/root.key. Keep custom trust anchors
+# and appdata_dir paths outside home, as in the examples below.
+#
+# Examples:
+#
+#   # Additional configuration file passed with -C
+#   /etc/stubby/work.yml r,
+#
+#   # Custom dnssec_trust_anchors entries
+#   /etc/stubby/root.key r,
+#
+#   # Custom appdata_dir for zero-configuration DNSSEC
+#   /var/lib/stubby/{,**} rw,

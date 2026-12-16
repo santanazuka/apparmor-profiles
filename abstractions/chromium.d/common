@@ -1,0 +1,160 @@
+# Rules shared by every Chromium process (browser, zygote, renderer, GPU,
+# utility, crash handler).
+#
+
+  # Setuid sandbox helper
+  @{CHROM_LIBDIR}/chrome-sandbox rix,
+
+  # Capabilities
+  capability sys_ptrace,
+  capability sys_admin,
+  capability sys_chroot,
+  capability setpcap,
+  capability net_admin,
+
+  # Chromium/bwrap: user namespaces
+  userns,
+  @{PROC}/sys/kernel/overflowuid r,
+  @{PROC}/sys/kernel/overflowgid r,
+  @{PROC}/sys/user/max_user_namespaces r,
+  owner @{PROC}/@{pid}/uid_map   w,
+  owner @{PROC}/@{pid}/gid_map   w,
+  owner @{PROC}/@{pid}/setgroups w,
+
+  # bwrap sandbox: private mount namespace build-out
+  mount,
+  umount,
+  pivot_root,
+
+  # bwrap builds its new root at /newroot inside a detached mount
+  # namespace; attach_disconnected mediates those as literal paths.
+  # 'c' create requests are satisfied by 'w'; 'l' covers symlinks.
+  / 		       r,
+  /proc/{,**}          rw,          # mkdir /proc + open / probes during setup
+  /newroot/            rw,
+  /newroot/**          rwkl,
+  /oldroot/            r,
+  /usr/bin/true        rix,         # bwrap sandbox sanity probe
+
+  # Process introspection
+  @{PROC}/ r,
+  @{PROC}/version r,
+  /etc/os-release r,
+  @{PROC}/sys/kernel/yama/ptrace_scope r,
+  @{PROC}/sys/fs/suid_dumpable r,
+  @{PROC}/sys/fs/inotify/max_user_watches r,
+  @{PROC}/sys/kernel/random/boot_id r,
+  /proc/cpuinfo r,
+  /proc/pressure/{,**} r,
+  /proc/sys/fs/{,nr_open} r,
+  @{PROC}/sys/vm/overcommit_memory r,
+  @{sys}/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+  @{PROC}/[0-9]*/{stat,comm,cmdline} r,
+  owner @{PROC}/{@{pid},self}/** r,
+  owner @{PROC}/@{pid}/oom_score_adj rwk,
+
+  # MemoryInfra resets its own page-access counters
+  owner @{PROC}/[0-9]*/clear_refs w,
+
+  # sysfs / hardware discovery
+  /sys/bus/ r,
+  /sys/bus/usb/devices/ r,
+  /sys/bus/pci/devices/ r,
+  /sys/class/ r,
+  @{sys}/class/drm/ r,
+  @{sys}/devices/ r,
+  @{sys}/devices/** r,
+  @{sys}/devices/system/cpu/{,**} r,
+  @{sys}/devices/pci[0-9]*/** r,
+  /sys/fs/cgroup/{,**} r,
+  /dev/ r,
+
+  ## program files: ONE exec rule per path, all inside-profile (ix)
+  # NOTE: 'deny @{CHROM_LIBDIR}/ w' was removed — Chromium legitimately
+  # creates /usr/lib/chromium/extensions/ at runtime.
+  /usr/bin/chromium r,                       # symlink target lookup only
+  @{CHROM_LIBDIR}/{,**} r,
+  @{CHROM_LIBDIR}/chromium mrix,             # browser + zygote + renderers re-exec here
+  @{CHROM_LIBDIR}/*.so* mr,
+  @{CHROM_LIBDIR}/*.pak mr,
+  @{CHROM_LIBDIR}/locales/** mr,
+  @{CHROM_LIBDIR}/xdg-settings rix,
+  @{CHROM_LIBDIR}/extensions/ rw,
+  /etc/chromium/** r,
+  /usr/share/chromium/** r,
+  /usr/share/hwdata/pnp.ids r,
+  owner @{HOME}/.config/chromium/WidevineCdm/** mr,
+
+  # System libraries — read/mmap only, no exec
+  /usr/lib{,32,64}/{,**} r,
+  /usr/lib{,32,64}/*.so* mr,
+  /usr/lib{,32,64}/{alsa-lib,gconv,plymouth,mesa-dri,vulkan}/{,**} mr,
+
+  # xdg chain (default-browser detection) and sandboxed decode helper
+  /usr/bin/{xdg-settings,xdg-mime,xdg-open} rix,
+  /usr/bin/{xprop,uname,dbus-send}          rix,
+  /usr/bin/{grep,head,cut,tr}                rix,
+  /usr/share/applications/mimeinfo.cache r,
+  /usr/lib/glycin-loaders/2+/glycin-svg rix,
+  owner @{HOME}/.cache/glycin/{,**} rwk,
+  /dev/tty rw,
+
+  # IPC / shared memory
+  /dev/shm/{,**} rwk,
+  owner /tmp/.org.chromium.Chromium.* rwk,
+  owner /{dev,run}/shm/pulse-shm* m,
+
+  # GPU / DRI
+  /dev/dri/ r,
+  /dev/dri/card[0-9]* rw,
+  /dev/dri/renderD[0-9]* rw,
+
+  ## Desktop environment integration
+  # System D-Bus socket (clock, screensaver, power queries from the log);
+  # the session bus is covered by abstractions/dbus-session-strict.
+  /run/dbus/system_bus_socket rw,
+  dbus (send, receive) bus=system,          # tighten with aa-logprof later
+
+  # dconf settings (GVFS/GNOME integration reads and writes these)
+  owner /run/user/@{uid}/dconf/{,**} rwk,
+  owner @{HOME}/.config/ r,
+  owner @{HOME}/.config/dconf/ r,
+  owner @{HOME}/.config/dconf/user rwk,
+
+  # VA-API hardware video acceleration
+  /etc/libva.conf r,
+
+  # fonts / icons / MIME (m = fontconfig cache)
+  /etc/fonts/{,**} r,
+  /usr/share/fonts/{,**} r,
+  /usr/share/X11/xkb/{,**} r,
+  /usr/share/mime/mime.cache m,
+  /usr/share/icons/**/icon-theme.cache m,
+  owner @{HOME}/.local/share/mime/mime.cache m,
+  owner @{HOME}/.cache/fontconfig/{,**} rwk,
+  /var/cache/fontconfig/{,**}  r,
+  owner @{HOME}/.cache/mesa_shader_cache{,_db}/{,**} rwk,
+  /etc/passwd m,
+  /usr/share/fonts/**/*.tt[cf] m,
+  /usr/share/fonts/**/*.otf m,
+  /usr/share/fonts/**/*.pfb m,
+
+  # desktop / user-facing files
+  /usr/{include,share,src}/** r,
+
+  # networking
+  network inet stream,
+  network inet6 stream,
+  network unix stream,
+  network netlink dgram,
+
+  # process control (browser <-> helpers share this profile)
+  signal (send, receive) peer=chromium,
+  ptrace (read, trace, readby, tracedby) peer=chromium,
+
+  # user data (rwk: sqlite/mmap locking needs 'k')
+  owner @{HOME}/.config/chromium/{,**} rwk,
+  owner @{HOME}/.cache/chromium/{,**}  rwk,
+  owner @{HOME}/.config/chromium/      rw,
+  owner @{HOME}/.local/share/pki/       r,
+  owner @{HOME}/.local/share/pki/nssdb/{,**} rwk,
