@@ -1,0 +1,24 @@
+# Local additions to the Proton VPN GTK client profile.
+#
+# Everything you put here is re-read on every `apparmor_parser -r`;
+# use this file over editing the main profile.
+#
+# Examples:
+#
+#   # Hardware security keys for FIDO2/U2F two-factor authentication
+#   /dev/hidraw[0-9]* rw,
+#
+#   # gnome-keyring control socket (only needed by legacy libgnome-keyring clients)
+#   owner /run/user/@{uid}/keyring/ rw,
+#
+#   # Fallback file-based keyring (instead of the Secret Service backend)
+#   owner @{HOME}/.local/share/keyrings/{,**} rwk,
+#
+#   # Early-access / beta repository switching runs as root via pkexec.
+#   # Enabling this lets the confined client run the package manager as root,
+#   # so only uncomment it if you rely on the in-app early-access toggle.
+#   /usr/bin/pkexec PUx,
+#
+#   # Extra log directories for custom installs
+#   /srv/proton-vpn/logs/{,**} rwk,
+#

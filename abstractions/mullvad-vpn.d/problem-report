@@ -1,0 +1,33 @@
+# Rules needed only by the Mullvad problem-report helper.
+#
+
+  /usr/bin/mullvad-problem-report mr,
+
+  # Daemon and frontend logs included in a problem report (read-only).
+  /var/log/mullvad-vpn/{,**} r,
+  owner @{HOME}/.config/ r,
+  owner "@{HOME}/.config/Mullvad VPN/" r,
+  owner "@{HOME}/.config/Mullvad VPN/logs/{,**}" r,
+
+  # API address cache/relay metadata (read-only; daemon owns writes)
+  /var/cache/mullvad-vpn/{,**} r,
+
+  # Report file written to Electron's temp directory.
+  owner /tmp/*.log rwkl,
+
+  # Optional system metadata collection (uname, systemd version, NetworkManager)
+  #/usr/bin/uname rix,
+  #/usr/bin/systemctl rix,
+  /sys/module/wireguard/version r,
+  dbus (send, receive) bus=system peer=(name=org.freedesktop.DBus),
+  dbus (send, receive) bus=system peer=(name=org.freedesktop.NetworkManager),
+
+  # Sending reports to Mullvad support over HTTPS.
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+
+  # DNS/NSS helper sockets
+  unix (connect, send, receive, getattr, getopt, setopt, shutdown) type=stream,
+  unix (send, receive, getattr, getopt, shutdown) type=dgram,

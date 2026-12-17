@@ -1,0 +1,100 @@
+# Rules needed only by the privileged Mullvad VPN daemon.
+#
+
+  # Daemon binary
+  /usr/bin/mullvad-daemon mr,
+
+  # Persistent settings, device state, cache and logs.
+  /etc/mullvad-vpn/{,**} rwk,
+  /var/cache/mullvad-vpn/{,**} rwk,
+  /var/log/mullvad-vpn/{,**} rwk,
+
+  # systemd readiness notification (daemon logs to stdout/journald)
+  /run/systemd/notify rw,
+
+  # Management RPC socket owned by the daemon
+  /run/mullvad-vpn rw,
+  /var/run/mullvad-vpn rw,
+
+  # System D-Bus: NetworkManager DNS integration, systemd-resolved DNS
+  # integration, and reading systemd's SystemState during shutdown.
+  dbus (send, receive) bus=system peer=(name=org.freedesktop.DBus),
+  dbus (send, receive) bus=system peer=(name=org.freedesktop.systemd1),
+  dbus (send, receive) bus=system peer=(name=org.freedesktop.resolve1),
+  dbus (send, receive) bus=system peer=(name=org.freedesktop.NetworkManager),
+
+  # Static /etc/resolv.conf and systemd-resolved DNS management.
+  # The daemon may replace the resolv.conf symlink and keeps a backup.
+  /etc/ w,
+  /etc/resolv.conf rwkl,
+  /etc/resolv.conf.mullvadbackup rwkl,
+  # systemD
+  /run/systemd/resolve/resolv.conf r,
+  /run/systemd/resolve/stub-resolv.conf r,
+  /var/run/systemd/resolve/resolv.conf r,
+  /var/run/systemd/resolve/stub-resolv.conf r,
+  /run/NetworkManager/resolv.conf r,
+  /var/run/NetworkManager/resolv.conf r,
+
+  # Distro resolvconf helper. It is a root-owned package script; delegate to
+  # its system profile if one exists, otherwise run it unconfined
+  /{usr/,}{s,}bin/resolvconf PUx,
+
+  # Firewall/tunnel kernel interfaces. The daemon uses netfilter and rtnetlink
+  # directly (nftables/iproute2 binaries are not executed).
+  network netlink raw,
+  network netlink dgram,
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+
+  capability net_admin,
+  capability net_raw,
+  capability net_bind_service,
+  capability dac_override,       # cgroup/report directory creation as root
+  capability sys_admin,          # mount cgroup v1 net_cls controller fallback
+
+  # sysctls changed/read by the Linux firewall and tunnel monitor
+  /proc/sys/net/ipv4/conf/all/src_valid_mark rw,
+  /proc/sys/net/ipv4/conf/all/arp_ignore rw,
+  /proc/sys/net/ipv6/conf/all/disable_ipv6 r,
+
+  # Network interface and kernel module discovery
+  @{sys}/class/net/ r,
+  @{sys}/class/net/{,**} r,
+  @{sys}/devices/ r,
+  @{sys}/devices/{,**}/net/{,**} r,
+  @{sys}/module/{,**} r,
+
+  # TUN device for userspace WireGuard fallback
+  /dev/net/ r,
+  /dev/net/tun rw,
+
+  # System V / rtnetlink sockets
+  @{PROC}/net/{,**} r,
+  @{PROC}/{@{pid},self}/{,**} r,
+
+  # Split-tunnel process tracking, cgroup v2
+  /sys/fs/cgroup/ rw,
+  /sys/fs/cgroup/cgroup.procs rw,
+
+  # CPU quota discovery (available_parallelism reads the service's cgroup and
+  # its parent system.slice cgroup)
+  /sys/fs/cgroup/system.slice/ r,
+  /sys/fs/cgroup/system.slice/cpu.max r,
+  /sys/fs/cgroup/system.slice/mullvad-daemon.service/{,**} r,
+  /sys/fs/cgroup/mullvad-exclusions/{,**} rw,
+
+  # Split-tunnel process tracking, deprecated cgroup v1 fallback.
+  # The daemon mounts the net_cls controller itself when it is not already
+  # mounted on the system.
+  mount fstype=cgroup net_cls -> /sys/fs/cgroup/net_cls/,
+
+  /sys/fs/cgroup/net_cls/ rw,
+  /sys/fs/cgroup/net_cls/cgroup.procs rw,
+  /sys/fs/cgroup/net_cls/mullvad-exclusions/{,**} rw,
+
+  # Management socket: create, bind, listen and accept client connections
+  unix (create, bind, listen, accept, connect, send, receive, getattr, getopt, setopt, shutdown) type=stream,
+  unix (send, receive, getattr, getopt, setopt, shutdown) type=dgram,

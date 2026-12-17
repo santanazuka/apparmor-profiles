@@ -1,0 +1,11 @@
+# Local additions to the Mullvad split-tunneling helper profile.
+#
+# Everything you put here is re-read on every `apparmor_parser -r`;
+# use this file over editing the main profile.
+#
+# Examples:
+#
+#   # Non-default cgroup mount locations (TALPID_* overrides)
+#   /mnt/cgroup2/{,**} rw,
+#
+  /usr/{lib,bin}/{firefox/firefox,firefox,firefox-esr,chromium,nm-connection-editor} Ux,

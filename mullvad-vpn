@@ -1,0 +1,17 @@
+abi <abi/5.0>,
+
+#include <tunables/global>
+
+# Mullvad VPN desktop client.
+# /usr/bin/mullvad-vpn is a shell wrapper.
+# launcher and /usr/lib/electronN/electron.
+profile mullvad-vpn /usr/bin/mullvad-vpn flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+  #include <abstractions/nameservice-strict>
+  #include <abstractions/user-tmp>
+  #include <abstractions/dbus-session-strict>
+  #include <abstractions/mullvad-vpn.d/common>
+  #include <abstractions/mullvad-vpn.d/client>
+  #include <abstractions/private-files>
+  #include <local/mullvad-vpn>
+}

@@ -1,0 +1,45 @@
+# Rules needed only by the setuid mullvad-exclude helper before it drops
+# privileges and execs the requested split-tunneled application.
+#
+
+  # Dynamic loader and basic runtime data
+  /etc/ld.so.preload r,
+  /etc/localtime r,
+  /usr/share/zoneinfo/{,**} r,
+  /dev/null rw,
+  /dev/urandom r,
+
+  # The helper is setuid root only to join the cgroup, then drops uid/gid.
+  capability setuid,
+  capability setgid,
+
+  # cgroup v2 exclusion group
+  /sys/fs/cgroup/ rw,
+  /sys/fs/cgroup/cgroup.procs rw,
+  /sys/fs/cgroup/mullvad-exclusions/ rw,
+  /sys/fs/cgroup/mullvad-exclusions/cgroup.procs rw,
+
+  # cgroup v1 net_cls fallback
+  /sys/fs/cgroup/net_cls/ rw,
+  /sys/fs/cgroup/net_cls/mullvad-exclusions/{,**} rw,
+
+  # Mount table inspection to locate the cgroup mounts
+  @{PROC}/mounts r,
+  @{PROC}/{@{pid},self}/mounts r,
+  @{PROC}/{@{pid},self}/mountinfo r,
+
+  # File descriptors inherited from the mullvad-vpn Electron process across
+  # the profile transition. AppArmor checks file_inherit/send/receive before
+  # the helper runs; these FDs are not used to perform new operations.
+  unix (send, receive) type=stream peer=(label=mullvad-vpn),
+  unix (send, receive) type=seqpacket peer=(label=mullvad-vpn),
+  unix (send, receive) type=dgram peer=(label=mullvad-vpn),
+  unix (send, receive) type=stream peer=(label=mullvad-exclude),
+  unix (send, receive) type=seqpacket peer=(label=mullvad-exclude),
+  unix (send, receive) type=dgram peer=(label=mullvad-exclude),
+  network netlink raw,
+  /dev/dri/ r,
+  /dev/dri/renderD[0-9]* rw,
+  /dev/dri/card[0-9]* rw,
+  /dev/shm/{,**} rwkl,
+  "@{HOME}/.config/Mullvad VPN/{,**}" rwk,

@@ -1,0 +1,21 @@
+# Local additions to the Mullvad VPN desktop client profile.
+#
+# Everything you put here is re-read on every `apparmor_parser -r`;
+# use this file over editing the main profile.
+#
+# Examples:
+#
+#   # Additional local application directories
+#   owner @{HOME}/.local/share/applications/{,**} rwk,
+#   owner @{HOME}/.icons/{,**} r,
+#
+#   # Open external links with the system browser. This lets the confined
+#   # client launch the browser unconfined, so enable it only if needed.
+#   /usr/bin/xdg-open Ux,
+#
+#   # Access GPU debugging or hardware information
+#   /sys/kernel/debug/dri/[0-9]*/name r,
+#
+  # Open external links and problem-report files with the desktop handler.
+  # Use an existing system profile if present, otherwise run unconfined.
+  /usr/bin/xdg-open PUx,
