@@ -13,3 +13,10 @@
   # Kill file (shared with wpa_supplicant)
   /var/run/wpa_supplicant/ w,
   /var/run/NetworkManager/killswitch w,
+
+  # systemd user database (nss-systemd lookups for connection owners)
+  /run/systemd/users/{,**} r,
+
+  # Firewall helpers invoked by NetworkManager (kill switch, shared connections)
+  /usr/bin/nft rix,
+  /usr/share/iproute2/{,**} r,

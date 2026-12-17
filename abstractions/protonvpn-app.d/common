@@ -1,0 +1,142 @@
+# Rules for the Proton VPN GTK desktop client (protonvpn-app).
+#
+# The actual VPN/NetworkManager work happens in the NetworkManager daemon over
+# the system D-Bus; this profile only confines the Python GTK client.
+#
+
+  # Entry-point script and its Python interpreter.
+  /usr/bin/protonvpn-app r,
+  /usr/bin/python3* rix,
+
+  # Helpers invoked via subprocess.
+  /{usr/,}{s,}bin/ip rix,             # network connectivity check
+  /usr/bin/uname rix,                 # platform/distro detection
+  /usr/bin/gpg rix,                   # keyring/session helper
+  /usr/bin/gpg-agent rix,             # spawned by gpg
+  /usr/bin/bwrap PUx,                 # glycin image-loader sandbox
+  signal (send) set=(kill) peer=unconfined,  # glycin terminates its bwrap child
+  #/usr/bin/journalctl rix,            # bug report log collection
+  /usr/bin/xdg-open PUx,              # open account/support links in browser
+
+  # System libraries, GI typelibs and GTK/GLib loadable modules.
+  /usr/lib{,32,64}/{,**} r,
+  /usr/lib{,32,64}/*.so* mr,
+  /usr/lib{,32,64}/girepository-1.0/{,**} mr,
+  /usr/lib/@{multiarch}/girepository-1.0/{,**} mr,
+  /usr/lib{,32,64}/gio/modules/*.so mr,
+  /usr/lib{,32,64}/gdk-pixbuf-2.0/{,**} mr,
+  /usr/lib{,32,64}/gtk-4.0/{,**} mr,
+
+  # GTK themes, icons, fonts and MIME data.
+  /usr/share/gtk-4.0/{,**} r,
+  /usr/share/glib-2.0/schemas/{,**} r,
+  /usr/share/themes/{,**} r,
+  /usr/share/icons/{,**} r,
+  /usr/share/pixmaps/{,**} r,
+  /usr/share/glycin-loaders/{,**} r,
+  /usr/share/fonts/{,**} r,
+  /usr/share/fontconfig/{,**} r,
+  /usr/share/mime/{,**} r,
+  /usr/share/X11/xkb/{,**} r,
+  /usr/share/xkeyboard-config-2/{,**} r,
+  /usr/share/vulkan/{,**} r,
+  /usr/share/glvnd/{,**} r,
+  /usr/share/drirc.d/{,**} r,
+  /usr/share/libdrm/{,**} r,
+  /usr/share/iproute2/{,**} r,
+  /etc/vulkan/{,**} r,
+  /etc/fonts/{,**} r,
+  /etc/mime.types r,
+  /usr/share/mime/mime.cache m,
+  /usr/share/icons/**/icon-theme.cache m,
+  owner @{HOME}/.local/share/mime/mime.cache m,
+  owner @{HOME}/.cache/fontconfig/{,**} rwk,
+  /var/cache/fontconfig/{,**} r,
+
+  # Own process introspection (mounts, maps, status), root listing,
+  # cgroup CPU limits and hardware discovery.
+  / r,
+  owner @{PROC}/{@{pid},self}/** r,
+  /sys/fs/cgroup/user.slice/{,**} r,
+  /sys/devices/{,**} r,
+
+  # Distribution detection used by the Python `distro` module.
+  /etc/ r,
+  /etc/os-release r,
+  /usr/lib/os-release r,
+  /etc/{*-release,debian_version} r,
+  /etc/hostname r,
+  #/etc/machine-id r,
+
+  # Networking: Proton API over HTTPS, and interface lookups for the
+  # connectivity monitor.
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+  network netlink raw,
+  network netlink dgram,
+
+  # Unix sockets: session/system D-Bus, Secret Service keyring and portals.
+  unix (connect, send, receive, getattr, getopt, setopt, shutdown) type=stream,
+  unix (create, bind, send, receive, getattr, getopt, setopt, shutdown) type=dgram,
+
+  # D-Bus: session (portals, notifications, keyring, tray) and system
+  # (NetworkManager VPN backend, logind session monitoring).
+  /run/dbus/system_bus_socket rw,
+  /var/run/dbus/system_bus_socket rw,
+  dbus (send, receive) bus=session,
+  dbus (send, receive) bus=session peer=(name=org.freedesktop.secrets),
+  dbus (bind) bus=session name="proton.vpn.app.gtk",
+  dbus (send, receive) bus=system peer=(name=me.proton.vpn.split_tunneling),
+  dbus (send, receive) bus=system peer=(name=org.freedesktop.NetworkManager),
+  dbus (send, receive) bus=system peer=(name=org.freedesktop.login1),
+
+  # X11 / Wayland
+  /tmp/.X11-unix/X[0-9]* rw,
+  owner @{HOME}/.Xauthority r,
+  owner /run/user/@{uid}/wayland-[0-9]* rw,
+  owner /run/user/@{uid}/wayland-proxy-[0-9]* rw,
+  owner /run/user/@{uid}/.mutter-Xwaylandrw.{,[0-9]+} rw,
+
+  # GPU / DRI and shared memory
+  /dev/dri/ r,
+  /dev/dri/card[0-9]* rw,
+  /dev/dri/renderD[0-9]* rw,
+  /dev/udmabuf rw,
+  /dev/shm/{,**} rwk,
+
+  # GTK settings, dconf and shader caches
+  owner /run/user/@{uid}/dconf/{,**} rwk,
+  owner @{HOME}/.config/dconf/ rwk,
+  owner @{HOME}/.config/dconf/user rwk,
+  owner @{HOME}/.config/gtk-3.0/{,**} r,
+  owner @{HOME}/.cache/gtk-3.0/{,**} rwk,
+  owner @{HOME}/.config/gtk-4.0/{,**} r,
+  owner @{HOME}/.cache/gtk-4.0/{,**} rwk,
+  owner @{HOME}/.cache/mesa_shader_cache{,_db}/{,**} rwk,
+  owner @{HOME}/.cache/radv_builtin_shaders/ rwk,
+  owner @{HOME}/.cache/radv_builtin_shaders/{,**} rwk,
+
+  # Proton VPN settings, cache, logs and SSO runtime state.
+  owner @{HOME}/.config/ r,
+  owner @{HOME}/.config/Proton/{,**} rwk,
+  owner @{HOME}/.cache/ r,
+  owner @{HOME}/.cache/Proton/{,**} rwk,
+  owner @{HOME}/.cache/Proton/gnupg/ rwkl,
+  owner @{HOME}/.cache/Proton/gnupg/{,**} rwkl,
+  owner /run/user/@{uid}/ rw,
+  owner /run/user/@{uid}/Proton/ rwk,
+  owner /run/user/@{uid}/Proton/{,**} rwk,
+  owner /run/user/@{uid}/gnupg/ rwk,
+  owner /run/user/@{uid}/gnupg/{,**} rwk,
+
+  # Desktop application metadata used by the split-tunneling settings view.
+  /usr/share/applications/{,**} r,
+  /usr/local/share/applications/{,**} r,
+  /var/lib/flatpak/exports/share/applications/{,**} r,
+  owner @{HOME}/.local/share/applications/{,**} r,
+
+  # Journal and Audit files read by the bug-report log collector.
+  /{run,var}/log/journal/{,**} r,
+  /var/log/audit/audit.log r,

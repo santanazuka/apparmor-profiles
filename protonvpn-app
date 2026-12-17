@@ -1,0 +1,18 @@
+abi <abi/5.0>,
+
+#include <tunables/global>
+
+# Proton VPN GTK desktop client.
+# /usr/bin/protonvpn-app is the Python console-script entry point.
+profile protonvpn-app /usr/bin/protonvpn-app flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+  #include <abstractions/python>
+  #include <abstractions/nameservice>
+  #include <abstractions/ssl_certs>
+  #include <abstractions/user-tmp>
+  #include <abstractions/dbus-session-strict>
+  #include <abstractions/dbus-strict>
+  #include <abstractions/protonvpn-app.d/common>
+  #include <abstractions/private-files>
+  #include <local/protonvpn-app>
+}

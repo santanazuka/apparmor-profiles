@@ -24,6 +24,7 @@ Local AppArmor profiles for selected applications, plus repository-owned abstrac
 | `mullvad-vpn` | Mullvad VPN desktop client |
 | `mullvad-exclude` | Mullvad split-tunneling setuid launcher helper |
 | `mullvad-problem-report` | Mullvad diagnostic report collector/sender |
+| `protonvpn-app` | Proton VPN GTK desktop client |
 
 `local/firefox` is shared by Firefox and Firefox ESR. Profile-specific helper and crash-reporter subprofiles stay in their main profile files.
 
