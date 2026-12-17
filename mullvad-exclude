@@ -1,0 +1,21 @@
+abi <abi/5.0>,
+
+#include <tunables/global>
+
+# Mullvad split-tunneling setuid launcher helper.
+profile mullvad-exclude /usr/bin/mullvad-exclude flags=(attach_disconnected,mediate_deleted) {
+  # abstractions/base is intentionally omitted to keep the setuid helper's
+  # pre-exec profile minimal. Target applications are allowed with explicit
+  # Ux rules in local/mullvad-exclude.
+  #include <abstractions/mullvad-vpn.d/common>
+  #include <abstractions/mullvad-vpn.d/exclude>
+  #include <local/mullvad-exclude>
+
+  # After dropping root, the helper execs the selected desktop application.
+  # It must leave this profile so the launched application gets its own
+  # profile rather than inheriting Mullvad's rules.
+  /usr/bin/mullvad-exclude mr,
+  
+  # Target applications leave this profile via Ux rules in local/mullvad-exclude.
+  #/** Ux,
+}

@@ -1,0 +1,13 @@
+# Local additions to the Mullvad problem-report profile.
+#
+# Everything you put here is re-read on every `apparmor_parser -r`;
+# use this file over editing the main profile.
+#
+# Examples:
+#
+#   # Custom daemon/frontend log directories (MULLVAD_LOG_DIR)
+#   /srv/mullvad-vpn/logs/{,**} r,
+#
+#   # Additional extra logs passed with --extra-log
+#   /var/log/NetworkManager/{,**} r,
+#

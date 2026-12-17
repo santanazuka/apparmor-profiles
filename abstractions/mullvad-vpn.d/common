@@ -1,0 +1,28 @@
+# Rules shared by the Mullvad VPN daemon, desktop client and helpers.
+#
+
+  # The package resources (shared by mullvad-vpn and mullvad-vpn-daemon).
+  /usr/lib/mullvad-vpn/ r,
+  /usr/lib/mullvad-vpn/{,**} r,
+
+  # System libraries and runtime data
+  /usr/lib{,32,64}/{,**} r,
+  /usr/lib{,32,64}/*.so* mr,
+  /usr/share/{,**} r,
+  /etc/xdg/{,**} r,
+  /etc/ld.so.cache mr,
+
+  # Basic process introspection
+  #/etc/os-release r,
+  #/etc/machine-id r,
+  / r,
+  @{PROC}/ r,
+  #@{PROC}/version r,
+  @{PROC}/cpuinfo r,
+  /proc/sys/fs/{,nr_open} r,
+  #@{PROC}/sys/kernel/random/boot_id r,
+  owner @{PROC}/{@{pid},self}/** r,
+
+  # Process control within the same profile (Electron helpers, daemon threads)
+  signal (send, receive) peer=@{profile_name},
+  ptrace (read, trace, readby, tracedby) peer=@{profile_name},

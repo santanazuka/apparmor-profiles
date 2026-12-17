@@ -1,0 +1,18 @@
+# Local additions to the Mullvad VPN daemon profile.
+#
+# Everything you put here is re-read on every `apparmor_parser -r`;
+# use this file over editing the main profile.
+#
+# Examples:
+#
+#   # Custom settings/cache/log directories (MULLVAD_*_DIR)
+#   /srv/mullvad-vpn/settings/{,**} rwk,
+#   /srv/mullvad-vpn/cache/{,**} rwk,
+#   /srv/mullvad-vpn/logs/{,**} rwk,
+#
+#   # Custom management socket (MULLVAD_RPC_SOCKET_PATH)
+#   /run/mullvad-custom.sock rw,
+#
+#   # Custom split-tunnel cgroup mount
+#   /sys/fs/cgroup/custom/{,**} rw,
+#
