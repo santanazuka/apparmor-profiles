@@ -17,6 +17,9 @@
   # Persistent runtime state (needsCap persist across boots for FIPS etc.)
   /var/lib/NetworkManager/{,**} rwk,
 
+  # NetworkManager-openvpn certificate/key cache (VPN, etc.)
+  @{HOME}/.local/share/networkmanagement/certificates/{,**} r,
+
   # Root directory listing and kernel command line
   / r,
   /proc/cmdline r,
@@ -52,6 +55,8 @@
   capability kill,           # send signals to owned processes only
   capability audit_write,    # selinux-style audit records
   capability bpf,            # BPF-based link/neighbor monitoring
+  capability setgid,         # nm-libnm-helper drops privileges
+  capability setuid,         # likely needed after setgid
 
   # Talking to kernel modules for protocol support
   @{sys}/module/** r,
@@ -77,6 +82,7 @@
   # Kernel module autoloading helper
   /sbin/modprobe rix,
   /usr/bin/modprobe rix,
+  /usr/bin/kmod rix,
 
   # DBus on the system bus: NM owns org.freedesktop.NetworkManager*
   dbus (send, receive) bus=system,
@@ -95,11 +101,14 @@
 
   # Helpers spawned by NetworkManager (use their own profile if present)
   /usr/lib/NetworkManager/* PUx,
+  /usr/lib/nm-* rix,
+  /usr/bin/bash rix,
+  /usr/bin/openvpn rix,
   /{usr/,}{s,}bin/dhclient PUx,
   /{usr/,}{s,}bin/dhcpcd PUx,
   /{usr/,}{s,}bin/dnsmasq PUx,
   /{usr/,}{s,}bin/resolvconf PUx,
-  /usr/libexec/nm-* PUx,
+  /usr/libexec/nm-* rix,
 
   # Teamd / OpenVPN / WireGuard / strongswan integrations are separate daemons:
   # they are launched and signalled by NM but need their own profiles if you
