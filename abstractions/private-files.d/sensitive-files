@@ -43,7 +43,9 @@
   # Project-level secrets
   audit deny @{HOME}/**/.env{,.*} rwklmx,        # .env, .env.local, .env.production, ...
   audit deny @{HOME}/**/*.tfstate{,.*} rwklmx,   # terraform state (plaintext secrets)
-  audit deny @{HOME}/**/*.pem rwklmx,
+  # *.pem is not globally denied: legitimate applications (e.g. VPN)
+  # cache CA/client certificates under ~/.local/share/. Private key locations
+  # are already covered by the .ssh/.gnupg rules and the *.key/*.p12 denies.
   audit deny @{HOME}/**/*.key rwklmx,
   audit deny @{HOME}/**/*.p12 rwklmx,
   audit deny @{HOME}/**/id_rsa{,.*} rwklmx,       # keys copied outside ~/.ssh

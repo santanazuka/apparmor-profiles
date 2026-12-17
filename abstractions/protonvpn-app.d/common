@@ -125,6 +125,9 @@
   owner @{HOME}/.cache/Proton/{,**} rwk,
   owner @{HOME}/.cache/Proton/gnupg/ rwkl,
   owner @{HOME}/.cache/Proton/gnupg/{,**} rwkl,
+
+  # NetworkManager client state created by VPN.
+  owner @{HOME}/.local/share/networkmanagement/{,**} rwk,
   owner /run/user/@{uid}/ rw,
   owner /run/user/@{uid}/Proton/ rwk,
   owner /run/user/@{uid}/Proton/{,**} rwk,

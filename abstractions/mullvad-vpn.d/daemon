@@ -41,13 +41,16 @@
   /{usr/,}{s,}bin/resolvconf PUx,
 
   # Firewall/tunnel kernel interfaces. The daemon uses netfilter and rtnetlink
-  # directly (nftables/iproute2 binaries are not executed).
+  # directly, and invokes ip(8) for interface/route management.
+  /usr/bin/ip rix,
   network netlink raw,
   network netlink dgram,
   network inet stream,
   network inet6 stream,
   network inet dgram,
   network inet6 dgram,
+  network inet raw,
+  network inet6 raw,
 
   capability net_admin,
   capability net_raw,
