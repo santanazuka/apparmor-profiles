@@ -1,4 +1,4 @@
-abi <abi/5.0>,
+abi <abi/4.0>,
 
 #include <tunables/global>
 
@@ -7,7 +7,7 @@ profile bluetoothd "/{usr/lib,usr/libexec}/bluetooth/bluetoothd" flags=(attach_d
   #include <abstractions/base>
   #include <abstractions/nameservice>
   #include <abstractions/dbus-strict>
-  #include <abstractions/private-files>
+  #include <abstractions/private-files.d/sensitive-files>
   #include <abstractions/bluetoothd.d/common>
   #include <local/bluetoothd>
 }

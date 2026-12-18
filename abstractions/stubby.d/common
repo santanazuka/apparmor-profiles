@@ -15,7 +15,7 @@
 
   # Writable cache for zero-configuration DNSSEC trust anchors.
   # Home-directory anchors (~/.getdns/root.key) are intentionally omitted:
-  # the shared private-files abstraction denies *.key under @{HOME}.
+  # the shared private-files.d/sensitive-files abstraction denies *.key under @{HOME}.
   /var/cache/stubby/{,**} rw,
 
   # PID file for daemon mode (-g)

@@ -1,4 +1,4 @@
-abi <abi/5.0>,
+abi <abi/4.0>,
 
 #include <tunables/global>
 
@@ -11,7 +11,7 @@ profile qbittorrent /usr/bin/qbittorrent flags=(mediate_deleted) {
   #include <abstractions/ssl_certs>
   #include <abstractions/qbittorrent.d/common>
   #include <abstractions/qbittorrent.d/gui>
-  #include <abstractions/private-files>
+  #include <abstractions/private-files.d/sensitive-files>
   #include <local/qbittorrent>
 
   /usr/bin/qbittorrent rix,

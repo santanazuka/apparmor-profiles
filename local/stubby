@@ -3,7 +3,7 @@
 # Everything you put here is re-read on every `apparmor_parser -r`;
 # use this file over editing the main profile.
 #
-# Note: abstractions/private-files denies *.key and *.pem under @{HOME},
+# Note: abstractions/private-files.d/sensitive-files denies *.key and *.pem under @{HOME},
 # including Stubby's user-mode ~/.getdns/root.key. Keep custom trust anchors
 # and appdata_dir paths outside home, as in the examples below.
 #
