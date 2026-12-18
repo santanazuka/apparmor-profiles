@@ -3,8 +3,10 @@ abi <abi/5.0>,
 #include <tunables/global>
 
 # Proton VPN GTK desktop client.
-# /usr/bin/protonvpn-app is the Python console-script entry point.
-profile protonvpn-app /usr/bin/protonvpn-app flags=(attach_disconnected,mediate_deleted) {
+# /usr/bin/protonvpn-app is the Python console-script entry point. Extra
+# attachment paths cover /usr/local and pipx~/.local installs; missing paths
+# are simply never exercised.
+profile protonvpn-app /usr/bin/protonvpn-app /usr/local/bin/protonvpn-app @{HOME}/.local/bin/protonvpn-app flags=(attach_disconnected,mediate_deleted) {
   #include <abstractions/base>
   #include <abstractions/python>
   #include <abstractions/nameservice>
