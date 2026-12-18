@@ -1,16 +1,31 @@
 #!/bin/sh
-# Symlink AppArmor profiles (mirroring dir structure) into /etc/apparmor.d
-# Usage: sudo ./sync.sh (defaults: script directory, /etc/apparmor.d)
+# Symlink AppArmor profiles (mirroring the directory structure) into /etc/apparmor.d.
+# Usage: sudo ./sync.sh
+#
+# Skips this script, all Markdown (*.md) files, the LICENSE file, and any
+# file or directory whose name starts with a dot (e.g. .git, .gitignore).
 
-SRC=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
-DEST="/etc/apparmor.d"
-S_NAME=$(basename "$0")
+set -eu
 
-# Symlink every profile file, creating any missing nested dirs first
-find "$SRC" -type f ! -name "$S_NAME" ! -name "README.md" ! -name "LICENSE" ! -name ".gitignore" | while IFS= read -r f; do
-    rel=${f#"$SRC"}
-    mkdir -p "$(dirname "$DEST$rel")"
-    ln -sf "$SRC$rel" "$DEST$rel"
+src_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+dest_dir="/etc/apparmor.d"
+script_name=$(basename "$0")
+
+find "$src_dir" \
+    -name '.*' -prune -o \
+    -type f \
+    ! -name "$script_name" \
+    ! -name '*.md' \
+    ! -name 'LICENSE' \
+    -print | \
+
+while IFS= read -r file; do
+    rel=${file#"$src_dir"}
+    dest="$dest_dir$rel"
+
+    mkdir -p "$(dirname "$dest")"
+    ln -sf "$src_dir$rel" "$dest"
+
+    printf '\r\033[K%s -> %s' "${rel#/}" "$dest"
 done
-
-
+printf '\r\033[K'
