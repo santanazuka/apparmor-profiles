@@ -1,4 +1,4 @@
-abi <abi/5.0>,
+abi <abi/4.0>,
 
 #include <tunables/global>
 
@@ -9,6 +9,6 @@ profile stubby /usr/bin/stubby flags=(attach_disconnected,mediate_deleted) {
   #include <abstractions/ssl_certs>
   #include <abstractions/openssl>
   #include <abstractions/stubby.d/common>
-  #include <abstractions/private-files>
+  #include <abstractions/private-files.d/sensitive-files>
   #include <local/stubby>
 }

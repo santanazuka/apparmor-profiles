@@ -1,4 +1,4 @@
-abi <abi/5.0>,
+abi <abi/4.0>,
 
 #include <tunables/global>
 
@@ -10,6 +10,7 @@ profile mullvad-exclude "/{opt/Mullvad VPN/resources,usr/bin,usr/sbin,bin,sbin}/
   #include <abstractions/mullvad-vpn.d/common>
   #include <abstractions/mullvad-vpn.d/exclude>
   #include <local/mullvad-exclude>
+  #include <abstractions/private-files.d/sensitive-files>
 
   # After dropping root, the helper execs the selected desktop application.
   # It must leave this profile rather than inheriting Mullvad's rules. The

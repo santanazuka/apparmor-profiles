@@ -1,4 +1,4 @@
-abi <abi/5.0>,
+abi <abi/4.0>,
 
 #include <tunables/global>
 
@@ -10,6 +10,6 @@ profile mullvad-problem-report "/{opt/Mullvad VPN/resources,usr/bin,usr/sbin,bin
   #include <abstractions/dbus-strict>
   #include <abstractions/mullvad-vpn.d/common>
   #include <abstractions/mullvad-vpn.d/problem-report>
-  #include <abstractions/private-files>
+  #include <abstractions/private-files.d/sensitive-files>
   #include <local/mullvad-problem-report>
 }

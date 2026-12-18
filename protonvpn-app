@@ -1,4 +1,4 @@
-abi <abi/5.0>,
+abi <abi/4.0>,
 
 #include <tunables/global>
 
@@ -15,6 +15,6 @@ profile protonvpn-app /{usr/bin,usr/local/bin,home/*/.local/bin}/protonvpn-app f
   #include <abstractions/dbus-session-strict>
   #include <abstractions/dbus-strict>
   #include <abstractions/protonvpn-app.d/common>
-  #include <abstractions/private-files>
+  #include <abstractions/private-files.d/sensitive-files>
   #include <local/protonvpn-app>
 }

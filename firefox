@@ -1,4 +1,4 @@
-abi <abi/5.0>,
+abi <abi/4.0>,
 
 #include <tunables/global>
 
@@ -14,7 +14,7 @@ profile firefox /usr/bin/{firefox,firefox-esr} flags=(attach_disconnected,mediat
   #include <abstractions/ssl_certs>
   #include <abstractions/firefox.d/common>
   #include <abstractions/firefox.d/browser>
-  #include <abstractions/private-files>
+  #include <abstractions/private-files.d/sensitive-files>
   #include <local/firefox>
 
   @{FIREFOX_LIBDIR}/{firefox,firefox-esr} mrix,
