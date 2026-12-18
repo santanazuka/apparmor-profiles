@@ -3,7 +3,7 @@ abi <abi/5.0>,
 #include <tunables/global>
 
 # Mullvad VPN privileged system daemon.
-profile mullvad-daemon /usr/bin/mullvad-daemon flags=(attach_disconnected,mediate_deleted) {
+profile mullvad-daemon "/{opt/Mullvad VPN/resources,usr/bin,usr/sbin,bin,sbin}/mullvad-daemon" flags=(attach_disconnected,mediate_deleted) {
   #include <abstractions/base>
   #include <abstractions/nameservice>
   #include <abstractions/ssl_certs>

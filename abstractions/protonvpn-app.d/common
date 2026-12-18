@@ -24,8 +24,11 @@
   /usr/lib{,32,64}/girepository-1.0/{,**} mr,
   /usr/lib/@{multiarch}/girepository-1.0/{,**} mr,
   /usr/lib{,32,64}/gio/modules/*.so mr,
+  /usr/lib/@{multiarch}/gio/modules/*.so mr,
   /usr/lib{,32,64}/gdk-pixbuf-2.0/{,**} mr,
+  /usr/lib/@{multiarch}/gdk-pixbuf-2.0/{,**} mr,
   /usr/lib{,32,64}/gtk-4.0/{,**} mr,
+  /usr/lib/@{multiarch}/gtk-4.0/{,**} mr,
 
   # GTK themes, icons, fonts and MIME data.
   /usr/share/gtk-4.0/{,**} r,

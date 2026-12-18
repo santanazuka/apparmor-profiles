@@ -3,7 +3,7 @@ abi <abi/5.0>,
 #include <tunables/global>
 
 # Mullvad split-tunneling setuid launcher helper.
-profile mullvad-exclude /usr/bin/mullvad-exclude flags=(attach_disconnected,mediate_deleted) {
+profile mullvad-exclude "/{opt/Mullvad VPN/resources,usr/bin,usr/sbin,bin,sbin}/mullvad-exclude" flags=(attach_disconnected,mediate_deleted) {
   # abstractions/base is intentionally omitted to keep the setuid helper's
   # pre-exec profile minimal. Target applications are allowed with explicit
   # Ux rules in local/mullvad-exclude.

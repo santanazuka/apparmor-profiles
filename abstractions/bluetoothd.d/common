@@ -2,10 +2,10 @@
 #
 
   # Program and optional external plugins
-  /usr/lib/bluetooth/ r,
-  /usr/lib/bluetooth/bluetoothd mr,
-  /usr/lib/bluetooth/plugins/ r,
-  /usr/lib/bluetooth/plugins/*.so mr,
+  /usr/{lib,libexec}/bluetooth/ r,
+  /usr/{lib,libexec}/bluetooth/bluetoothd mr,
+  /usr/{lib,libexec}/bluetooth/plugins/ r,
+  /usr/{lib,libexec}/bluetooth/plugins/*.so mr,
 
   # Configuration (read-only; bluetoothd does not modify files in /etc)
   /etc/bluetooth/{,**} r,

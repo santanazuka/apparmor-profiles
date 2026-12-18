@@ -3,7 +3,7 @@ abi <abi/5.0>,
 #include <tunables/global>
 
 # BlueZ Bluetooth daemon (extra/bluez).
-profile bluetoothd /usr/lib/bluetooth/bluetoothd flags=(attach_disconnected,mediate_deleted) {
+profile bluetoothd "/{usr/lib,usr/libexec}/bluetooth/bluetoothd" flags=(attach_disconnected,mediate_deleted) {
   #include <abstractions/base>
   #include <abstractions/nameservice>
   #include <abstractions/dbus-strict>
