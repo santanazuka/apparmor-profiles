@@ -40,9 +40,23 @@
   # its system profile if one exists, otherwise run it unconfined
   /{usr/,}{s,}bin/resolvconf PUx,
 
+  # Temp directory for generating OpenVPN config and CA certificates
+  /tmp/ rw,
+  owner /tmp/** rwkl,
+  /var/tmp/ rw,
+  owner /var/tmp/** rwkl,
+
   # Firewall/tunnel kernel interfaces. The daemon uses netfilter and rtnetlink
   # directly, and invokes ip(8) for interface/route management.
   /usr/bin/ip rix,
+
+  # OpenVPN subprocess for OpenVPN tunnels (WireGuard is handled in-process
+  # via netlink). Inherit the daemon profile to keep the tunnel confined.
+  # Covers distro packages ({/usr/,}{s,}bin) and the bundled binary shipped
+  # in Mullvad's official .deb.
+  /{usr/,}{s,}bin/openvpn rix,
+  "/opt/Mullvad VPN/resources/openvpn" rix,
+
   network netlink raw,
   network netlink dgram,
   network inet stream,
@@ -56,12 +70,15 @@
   capability net_raw,
   capability net_bind_service,
   capability dac_override,       # cgroup/report directory creation as root
+  capability chown,              # chown /run/mullvad-vpn socket to its group
   capability sys_admin,          # mount cgroup v1 net_cls controller fallback
+  capability bpf,                # cgroup v2 split-tunneling eBPF program
+  capability setuid,             # OpenVPN privilege drop (distro configs)
+  capability setgid,
 
   # sysctls changed/read by the Linux firewall and tunnel monitor
-  /proc/sys/net/ipv4/conf/all/src_valid_mark rw,
-  /proc/sys/net/ipv4/conf/all/arp_ignore rw,
-  /proc/sys/net/ipv6/conf/all/disable_ipv6 r,
+  /proc/sys/net/ipv4/conf/{,**}/{src_valid_mark,arp_ignore}  rw,
+  /proc/sys/net/ipv6/conf/{,**}/disable_ipv6 rw,
 
   # Network interface and kernel module discovery
   @{sys}/class/net/ r,
@@ -77,6 +94,7 @@
   # System V / rtnetlink sockets
   @{PROC}/net/{,**} r,
   @{PROC}/{@{pid},self}/{,**} r,
+  @{PROC}/mounts r,   # cgroup mount discovery (net_cls fallback)
 
   # Split-tunnel process tracking, cgroup v2
   /sys/fs/cgroup/ rw,

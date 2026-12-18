@@ -17,5 +17,6 @@
 #   /sys/kernel/debug/dri/[0-9]*/name r,
 #
   # Open external links and problem-report files with the desktop handler.
-  # Use an existing system profile if present, otherwise run unconfined.
-  /usr/bin/xdg-open PUx,
+  # Inherit the client profile so the handler and anything it spawns stays
+  # confined rather than running unconfined.
+  /usr/bin/xdg-open rix,
