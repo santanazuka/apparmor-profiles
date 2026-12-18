@@ -9,6 +9,7 @@
   /usr/lib{,32,64}/*.so* mr,
   /usr/lib{,32,64}/qt6/{,**} mr,
   /usr/lib{,32,64}/qt6/plugins/{,**} mr,
+  /usr/lib/@{multiarch}/qt6/{,**} mr,
   /usr/share/{,**} r,
   /etc/xdg/{,**} r,
   /etc/fonts/{,**} r,

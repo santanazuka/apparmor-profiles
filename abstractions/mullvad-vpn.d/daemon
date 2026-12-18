@@ -96,16 +96,11 @@
   @{PROC}/{@{pid},self}/{,**} r,
   @{PROC}/mounts r,   # cgroup mount discovery (net_cls fallback)
 
-  # Split-tunnel process tracking, cgroup v2
-  /sys/fs/cgroup/ rw,
-  /sys/fs/cgroup/cgroup.procs rw,
-
-  # CPU quota discovery (available_parallelism reads the service's cgroup and
-  # its parent system.slice cgroup)
-  /sys/fs/cgroup/system.slice/ r,
-  /sys/fs/cgroup/system.slice/cpu.max r,
-  /sys/fs/cgroup/system.slice/mullvad-daemon.service/{,**} r,
-  /sys/fs/cgroup/mullvad-exclusions/{,**} rw,
+  # Split-tunnel process tracking, cgroup v2. A broad tree rule covers both
+  # systemd's unified hierarchy and non-systemd cgroup v2 mounts: the daemon
+  # discovers its cgroup (and CPU quota) and manages the mullvad-exclusions
+  # cgroup, moving excluded processes into it.
+  /sys/fs/cgroup/{,**} rw,
 
   # Split-tunnel process tracking, deprecated cgroup v1 fallback.
   # The daemon mounts the net_cls controller itself when it is not already

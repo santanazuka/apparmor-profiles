@@ -89,6 +89,7 @@
   /usr/lib{,32,64}/{,**} r,
   /usr/lib{,32,64}/*.so* mr,
   /usr/lib{,32,64}/{alsa-lib,gconv,plymouth,mesa-dri,vulkan}/{,**} mr,
+  /usr/lib/@{multiarch}/{alsa-lib,gconv,plymouth,mesa-dri,vulkan}/{,**} mr,
 
   # xdg chain (default-browser detection) and sandboxed decode helper
   /usr/bin/{xdg-settings,xdg-mime,xdg-open} rix,
