@@ -60,7 +60,7 @@
 
   /usr/bin/realpath rix,
 
-  /bin/ps Uxr,
+  #/bin/ps rix,
 
   # Helpers
   /usr/bin/{exo,gnome,gvfs,xdg}-open ixr,
