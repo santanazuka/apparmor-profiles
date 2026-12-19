@@ -54,7 +54,7 @@
   /bin/cat ixr,
   /bin/mktemp ixr,
 
-  /bin/ps Uxr,
+  #/bin/ps Uxr,
 
   # Helpers
   /usr/bin/{exo,gnome,gvfs,xdg}-open ixr,
