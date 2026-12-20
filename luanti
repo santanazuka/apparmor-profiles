@@ -16,5 +16,5 @@ profile luanti /{usr/bin,usr/games,usr/libexec/luanti}/{luanti,minetest} flags=(
 
   /usr/bin/{luanti,minetest} rix,
   /usr/games/{luanti,minetest} rix,
-  /usr/libexec/luanti/{luanti,minetestserver} rix,
+  /usr/libexec/luanti/{luanti,minetest} rix,
 }
