@@ -1,0 +1,20 @@
+abi <abi/4.0>,
+
+#include <tunables/global>
+
+# Luanti (formerly Minetest) game client profile.
+profile luanti /{usr/bin,usr/games,usr/libexec/luanti}/{luanti,minetest} flags=(mediate_deleted) {
+  #include <abstractions/base>
+  #include <abstractions/audio>
+  #include <abstractions/nameservice>
+  #include <abstractions/user-tmp>
+  #include <abstractions/ssl_certs>
+  #include <abstractions/luanti.d/common>
+  #include <abstractions/luanti.d/client>
+  #include <abstractions/private-files.d/sensitive-files>
+  #include <local/luanti>
+
+  /usr/bin/{luanti,minetest} rix,
+  /usr/games/{luanti,minetest} rix,
+  /usr/libexec/luanti/{luanti,minetestserver} rix,
+}

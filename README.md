@@ -15,6 +15,8 @@ Local AppArmor profiles for selected applications, plus repository-owned abstrac
 |---|---|
 | `chromium` | Chromium and its helper profiles |
 | `firefox` | Firefox and Firefox ESR (`/usr/bin/firefox`, `/usr/bin/firefox-esr`) |
+| `luanti` | Luanti (formerly Minetest) game client |
+| `luantiserver` | Luanti (formerly Minetest) dedicated server |
 | `NetworkManager` | NetworkManager daemon |
 | `qbittorrent` | qBittorrent GUI |
 | `qbittorrent-nox` | qBittorrent headless daemon |

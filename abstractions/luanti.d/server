@@ -1,0 +1,11 @@
+# Luanti dedicated server: system-wide configuration, data, and logs as laid
+# out by the Debian/Ubuntu systemd units.
+#
+
+  # Debian/Ubuntu: /etc/luanti/<name>.conf, /var/lib/luanti/<name>,
+  #                /var/log/luanti/<name>/server.log.
+  /etc/luanti/{,**} r,
+  /var/lib/luanti/ r,
+  /var/lib/luanti/{,**} rwk,
+  /var/log/luanti/ rw,
+  /var/log/luanti/{,**} rwk,

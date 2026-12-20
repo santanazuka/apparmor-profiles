@@ -1,0 +1,59 @@
+# Local additions to the Luanti client profile.
+#
+# Everything you put here is re-read on every `apparmor_parser -r`.
+# Use this file over editing the main profile.
+#
+
+  # Block all webcam / video-capture access.
+  deny /dev/video[0-9]* rw,
+  deny /dev/media[0-9]* rw,
+  deny /dev/v4l/{,**} rw,
+
+  # Extra world/mod/game locations outside ~/.minetest
+  #owner /mnt/data/minetest/{,**} rwk,
+
+  # Applications Luanti launches to open URLs (server page, ContentDB links).
+  # xdg-open runs in its own confined child profile instead of inheriting the
+  # game profile (which would break its helper scripts).
+  /usr/bin/xdg-open rcx -> xdg-open,
+
+  profile xdg-open {
+    #include <abstractions/xdg-open>
+    #include <abstractions/dbus-session-strict>
+    #include <abstractions/private-files.d/sensitive-files>
+
+    # Extra helpers the xdg-open script invokes (OS/DE detection + portal)
+    /usr/bin/{uname,dbus-send,xprop} rix,
+
+    # xprop needs a display connection for desktop-environment detection
+    /tmp/.X11-unix/X[0-9]* rw,
+    owner @{HOME}/.Xauthority r,
+
+    # Allow inheriting Luanti's open debug-log file descriptor.
+    # Write and append are separate rules because AppArmor treats them as
+    # mutually exclusive within a single rule.
+    owner @{HOME}/.minetest/debug.txt rw,
+    owner @{HOME}/.minetest/debug.txt a,
+
+    # Terminal probing (bash / xdg-mime look for a controlling tty)
+    #/dev/tty[0-9]* rw,
+
+    # OS detection
+    @{PROC}/version r,
+
+    # env wrapper used by the xdg-open script
+    /usr/bin/env rix,
+
+    # Launch the default browser, dispatching to its own profile if it exists
+    # (chromium/firefox have profiles in this repo; others fall back to unconfined).
+    /usr/bin/{chromium,chrome,google-chrome} px,
+    /usr/bin/firefox px,
+    /usr/bin/firefox-esr px -> firefox,
+    /usr/bin/brave* px,
+    /usr/bin/vivaldi* px,
+  }
+
+  # If your build uses ~/.luanti or XDG directories instead of ~/.minetest:
+  owner @{HOME}/.luanti/{,**} rwlk,
+  owner @{HOME}/.config/luanti/{,**} rwk,
+  owner @{HOME}/.local/share/luanti/{,**} rwk,

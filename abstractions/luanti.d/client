@@ -1,0 +1,37 @@
+# Luanti client: graphics, input, audio, and desktop integration.
+#
+
+  # X11 (includes DRI/EGL access via <abstractions/dri-common>)
+  #include <abstractions/X>
+
+  # Wayland
+  #include <abstractions/wayland>
+
+  # Mesa: OpenGL shader cache and GPU device enumeration
+  #include <abstractions/mesa>
+  #include <abstractions/dri-enumerate>
+
+  # Game controllers / joysticks (Irrlicht SDL input)
+  /dev/input/js[0-9]* r,
+  /dev/input/event[0-9]* r,
+
+  # Bluetooth game controllers: SDL2's HIDAPI reads raw HID devices.
+  /dev/hidraw[0-9]* r,
+
+  # SDL2 can also enumerate devices via udev/sysfs for name/VID:PID detection:
+  /run/udev/data/** r,
+  /sys/class/hidraw/{,**} r,
+  /sys/class/input/{,**} r,
+
+  # Native PipeWire socket. Audio output (including Bluetooth audio routed
+  # through PipeWire/WirePlumber) goes over this socket when the client talks
+  # to PipeWire directly; ALSA and the PulseAudio compatibility socket are
+  # already covered by <abstractions/audio>.
+  owner /run/user/@{uid}/pipewire-[0-9]* rw,
+
+  # USB device enumeration (SDL2 gamepad/udev discovery)
+  #include <abstractions/devices-usb-read>
+  /dev/input/ r,
+
+  # PipeWire client configuration
+  /etc/pipewire/{,**} r,
