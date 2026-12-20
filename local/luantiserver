@@ -1,0 +1,13 @@
+# Local additions to the Luanti dedicated server profile.
+#
+# Everything you put here is re-read on every `apparmor_parser -r`.
+# Use this file over editing the main profile.
+#
+
+  # Block all webcam / video-capture access.
+  deny /dev/video[0-9]* rw,
+  deny /dev/media[0-9]* rw,
+  deny /dev/v4l/{,**} rw,
+
+  # Custom world/mod/game data outside /var/lib/luanti
+  #/srv/luanti/{,**} rwk,

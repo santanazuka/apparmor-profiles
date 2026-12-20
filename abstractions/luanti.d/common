@@ -1,0 +1,56 @@
+# Rules shared by the Luanti client and dedicated server.
+#
+
+  # Executables. Debian/Ubuntu ship /usr/games wrappers over /usr/libexec
+  /usr/bin/{luanti,minetest,luantiserver,minetestserver} rix,
+  /usr/games/{luanti,minetest,luantiserver,minetestserver} rix,
+  /usr/libexec/luanti/{luanti,luantiserver,minetestserver} rix,
+
+  # Read-only engine data (builtin Lua, shaders, fonts, textures, locale) and
+  # other system data (icons, themes, packaged game content).
+  /usr/share/luanti/{,**} r,
+  /usr/share/{,**} r,
+
+  # Process introspection and hardware discovery
+  /etc/os-release r,
+  / r,
+  @{PROC}/ r,
+  @{PROC}/version r,
+  /proc/sys/fs/{,nr_open} r,
+  owner @{PROC}/{@{pid},self}/** r,
+  owner @{PROC}/{@{pid},self}/task/*/comm rw,
+  /sys/bus/{,**} r,
+  /sys/class/{,**} r,
+  @{sys}/devices/ r,
+  @{sys}/devices/** r,
+  /sys/firmware/acpi/{,**} r,
+
+  # IPC / shared memory
+  /dev/shm/{,**} rwk,
+
+  # UNIX domain sockets (Wayland, X11, audio transport)
+  unix (create, bind, listen, accept, connect, send, receive, getattr, getopt, setopt, shutdown) type=stream,
+  unix (create, bind, send, receive, getattr, getopt, setopt, shutdown) type=dgram,
+  unix (create, bind, listen, accept, connect, send, receive, getattr, getopt, setopt, shutdown) type=seqpacket,
+
+  # Networking: UDP game protocol plus TCP for HTTP remote media, ContentDB,
+  # and Prometheus metrics.
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+
+  # Process control
+  signal (send, receive) peer=@{profile_name},
+  ptrace (read, trace, readby, tracedby) peer=@{profile_name},
+  deny ptrace (read, trace, readby, tracedby) peer=unconfined,
+
+  # User data: worlds, mods, games, textures, config, and debug log.
+  # Luanti still uses ~/.minetest on Linux for system-wide installs; an
+  # upstream XDG/~/.luanti migration is planned but not yet shipped. Enable
+  # the commented paths in local/<profile> for builds that use them.
+  owner @{HOME}/ r,
+  owner @{HOME}/.minetest/ r,
+  owner @{HOME}/.minetest/{,**} rwlk,
+  owner @{HOME}/.cache/ r,
+  owner @{HOME}/.cache/minetest/{,**} rwk,

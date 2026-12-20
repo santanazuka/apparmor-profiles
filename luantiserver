@@ -1,0 +1,18 @@
+abi <abi/4.0>,
+
+#include <tunables/global>
+
+# Luanti (formerly Minetest) dedicated server profile.
+profile luantiserver /{usr/bin,usr/games,usr/libexec/luanti}/{luantiserver,minetestserver} flags=(mediate_deleted) {
+  #include <abstractions/base>
+  #include <abstractions/nameservice>
+  #include <abstractions/ssl_certs>
+  #include <abstractions/luanti.d/common>
+  #include <abstractions/luanti.d/server>
+  #include <abstractions/private-files.d/sensitive-files>
+  #include <local/luantiserver>
+
+  /usr/bin/{luantiserver,minetestserver} rix,
+  /usr/games/{luantiserver,minetestserver} rix,
+  /usr/libexec/luanti/{luantiserver,minetestserver} rix,
+}
