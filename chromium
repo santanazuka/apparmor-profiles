@@ -21,8 +21,8 @@ profile chromium /usr/bin/chromium flags=(attach_disconnected,mediate_deleted) {
 
   # Crashpad/browser<->helper tracing.
   ptrace (read, trace, readby, tracedby) peer=chromium,
-  ptrace (read, trace, readby, tracedby) peer=chrome_crashpad_handler,
-  signal (send, receive) peer=chrome_crashpad_handler,
+  ptrace (read, trace, readby, tracedby) peer=@{profile_name}//chrome_crashpad_handler,
+  signal (send, receive) peer=@{profile_name}//chrome_crashpad_handler,
 
   # Crash reporter needs auxv of the dying process
   owner @{PROC}/@{pid}/auxv r,
