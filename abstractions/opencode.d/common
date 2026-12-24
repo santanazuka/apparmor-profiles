@@ -1,0 +1,140 @@
+# Rules shared by the OpenCode CLI and desktop profiles.
+#
+
+  # Executables. The CLI installs to ~/.opencode/bin; the desktop .deb ships
+  # /usr/bin/opencode (which also carries the bundled CLI/TUI). Either binary
+  # can exec the other, so allow both.
+  owner @{HOME}/.opencode/bin/opencode{,2} rix,
+  /usr/bin/opencode rix,
+
+  # Helpers the agent shells out to while driving projects: interpreters,
+  # build/version control tooling, and core text/file utilities. Extend in
+  # local/<profile> for your stack.
+  /usr/bin/{python3*,python} rix,
+  /usr/bin/{node,bun,npm,npx,pnpm,yarn} rix,
+  /usr/bin/{ruby,perl,php,lua} rix,
+
+  # Build toolchain
+  /usr/bin/{make,cmake,ninja,meson,pkg-config,pkgconf} rix,
+  /usr/bin/{gcc,g++,clang,cc,ld,ar,strip,ldd,nm,objdump,readelf} rix,
+
+  # Rust toolchain (system /usr/bin installs)
+  /usr/bin/{cargo,rustc,rustup,rustfmt,rustdoc,clippy-driver} rix,
+  /usr/bin/cargo-* rix,
+
+  # Rust toolchain (rustup installs under ~/.cargo/bin)
+  owner @{HOME}/.cargo/bin/{cargo,rustc,rustup,rustfmt,rustdoc,clippy-driver} rix,
+  owner @{HOME}/.cargo/bin/cargo-* rix,
+
+  # Version control / network fetchers
+  /usr/bin/{git,git-lfs,curl,wget} rix,
+
+  # Shells
+  /usr/bin/{bash,sh,dash,zsh,fish,ksh} rix,
+
+  # Filesystem / path utilities
+  /usr/bin/{env,xargs,dirname,basename,mkdir,chmod,touch,cp,mv,rm,rmdir,ln,readlink,realpath} rix,
+  /usr/bin/{ls,find,stat,du,df,file,tree} rix,
+
+  # Text processing / search
+  /usr/bin/{cat,head,tail,grep,rg,sed,awk,sort,uniq,cut,tr,wc,tee,nl,od,xxd} rix,
+  /usr/bin/{diff,patch,cmp,comm,paste,split,printf,echo,expr,true,false,test,mktemp} rix,
+
+  # Process / system info
+  /usr/bin/{ps,pgrep,pkill,kill,pidof,uptime,id,whoami,date,sleep,timeout,which,whereis} rix,
+
+  # Archivers
+  /usr/bin/{tar,gzip,gunzip,zcat,xz,unxz,bzip2,bunzip2,zip,unzip,zstd} rix,
+
+  # Checksums
+  /usr/bin/{sha256sum,sha1sum,md5sum,b2sum} rix,
+
+  # Structured data / JSON-YAML
+  /usr/bin/{jq,yq} rix,
+
+  # Remote shells / file transfer / DNS
+  /usr/bin/{ssh,scp,rsync,nc,dig,nslookup,host} rix,
+
+  # System libraries, locale, and shared data.
+  /usr/lib{,32,64}/{,**} r,
+  /usr/lib{,32,64}/*.so* mr,
+  /usr/share/{,**} r,
+  /etc/xdg/{,**} r,
+  /etc/fonts/{,**} r,
+  /etc/mime.types r,
+  /etc/ld.so.cache mr,
+  /usr/share/mime/mime.cache m,
+  /usr/share/icons/**/icon-theme.cache m,
+  owner @{HOME}/.local/share/mime/mime.cache m,
+  owner @{HOME}/.cache/fontconfig/{,**} rwk,
+  /var/cache/fontconfig/{,**} r,
+
+  # Process introspection and hardware discovery.
+  /etc/os-release r,
+  / r,
+  @{PROC}/ r,
+  @{PROC}/version r,
+  @{PROC}/cpuinfo r,
+  /proc/sys/fs/{,nr_open} r,
+  @{PROC}/sys/vm/mmap_min_addr r,
+  #@{PROC}/sys/kernel/random/boot_id r,
+  owner @{PROC}/{@{pid},self}/** r,
+  /sys/fs/cgroup/{,**} r,
+  /sys/bus/{,**} r,
+  /sys/class/{,**} r,
+  @{sys}/devices/ r,
+  @{sys}/devices/** r,
+
+  # IPC / shared memory.
+  /dev/shm/{,**} rwk,
+
+  # Networking: HTTPS to models/APIs, git remotes, and local tooling.
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+  network netlink raw,
+  network netlink dgram,
+
+  # UNIX domain sockets (Wayland/X11/audio transport, dns, model providers).
+  unix (create, bind, listen, accept, connect, send, receive, getattr, getopt, setopt, shutdown) type=stream,
+  unix (create, bind, send, receive, getattr, getopt, setopt, shutdown) type=dgram,
+  unix (create, bind, listen, accept, connect, send, receive, getattr, getopt, setopt, shutdown) type=seqpacket,
+
+  # Process control.
+  signal (send, receive) peer=@{profile_name},
+  ptrace (read, trace, readby, tracedby) peer=@{profile_name},
+
+  # Application state: config, cache, sessions/database, and logs. OpenCode
+  # uses XDG dirs and keeps an additional ~/.opencode for runtime state.
+  @{HOME}/ r,
+  owner @{HOME}/.opencode/ r,
+  owner @{HOME}/.opencode/{,**} rwk,
+  owner @{HOME}/.config/ r,
+  owner @{HOME}/.config/opencode/{,**} rwk,
+  owner @{HOME}/.cache/ r,
+  owner @{HOME}/.cache/opencode/{,**} rwk,
+  owner @{HOME}/.local/ r,
+  owner @{HOME}/.local/share/ r,
+  owner @{HOME}/.local/share/opencode/{,**} rwk,
+  owner @{HOME}/.local/state/ r,
+  owner @{HOME}/.local/state/opencode/{,**} rwk,
+
+  # Nameservice lookups for git remotes, models, and package registries.
+  /etc/resolv.conf r,
+  /etc/hosts r,
+  /etc/host.conf r,
+  /etc/nsswitch.conf r,
+  /etc/gai.conf r,
+  /etc/services r,
+  /etc/protocols r,
+
+  # Temp files and Folders
+  /tmp rw,
+  /tmp/opencode* rwk,
+  /tmp/opencode*/{,**} rwk,
+
+  # Bun (JIT) shared library: executable mmap. Read/write is already covered
+  # by <abstractions/user-tmp>'s `owner /tmp/** rwkl,`; only the `m` flag is
+  # missing. Kept narrow to /tmp/.bun-* so temp files can't be mmap-exec'd.
+  owner /tmp/.bun-* m,

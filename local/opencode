@@ -1,0 +1,30 @@
+# Local additions to the OpenCode CLI profile.
+#
+# Everything you put here is re-read on every `apparmor_parser -r`.
+# Use this file over editing the main profile.
+#
+
+  # Project directories the agent works in. OpenCode only gets its own
+  # config/cache/state dirs by default; grant your source trees here.
+  #owner @{HOME}/projects/{,**} rwk,
+  #owner @{HOME}/code/{,**} rwk,
+  #owner /srv/src/{,**} rwk,
+
+  # Project folders (read/write for the files inside).
+  @{HOME}/{g,G}it rw,
+  @{HOME}/{g,G}it/{,**} rwk,
+  @{HOME}/{p,P}rojects rw,
+  @{HOME}/{p,P}rojects/{,**} rwk,
+
+  # Editors the CLI may launch in another terminal.
+  #/usr/bin/helix rix,
+  #/usr/bin/vim rix,
+  #/usr/bin/nvim rix,
+
+  # Terminal apps the CLI launches to open links.
+  #/usr/bin/xdg-open rcx -> xdg-open,
+
+  # Block all webcam / video-capture access.
+  audit deny /dev/video[0-9]* rw,
+  audit deny /dev/media[0-9]* rw,
+  audit deny /dev/v4l/{,**} rw,

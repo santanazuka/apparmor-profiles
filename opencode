@@ -1,0 +1,18 @@
+abi <abi/4.0>,
+
+#include <tunables/global>
+
+# OpenCode CLI (terminal coding agent) profile.
+# The v2 install script (curl -fsSL https://opencode.ai/v2/install | bash)
+# drops a single binary at ~/.opencode/bin/opencode plus an `opencode2` shim.
+profile opencode @{HOME}/.opencode/bin/opencode{,2} flags=(mediate_deleted) {
+  #include <abstractions/base>
+  #include <abstractions/ssl_certs>
+  #include <abstractions/user-tmp>
+  #include <abstractions/opencode.d/common>
+  #include <abstractions/opencode.d/cli>
+  #include <abstractions/private-files.d/sensitive-files>
+  #include <local/opencode>
+
+  owner @{HOME}/.opencode/bin/opencode{,2} rix,
+}

@@ -1,0 +1,25 @@
+abi <abi/4.0>,
+
+#include <tunables/global>
+
+# OpenCode desktop (Tauri) profile. The .deb installs a single binary at
+# /usr/bin/opencode that also serves the bundled CLI/TUI mode, so this profile
+# confines both the GUI and the desktop's bundled terminal session. The
+# AppImage builds (published for x86_64 and arm64) also attach under
+# ~/Applications or ~/.local/bin, `OpenCode.AppImage`.
+# Other install layouts are simply never exercised.
+profile opencode-desktop /{usr/bin/opencode,usr/bin/opencode-desktop,usr/bin/opencode-cli,usr/lib/opencode-desktop/opencode,opt/OpenCode/opencode,home/*/Applications/opencode-desktop-linux-*.AppImage,home/*/.local/bin/opencode-desktop-linux-*.AppImage,home/*/.local/share/applications/opencode-desktop-linux-*.AppImage,home/*/Applications/OpenCode*.AppImage,home/*/.local/bin/OpenCode*.AppImage,home/*/opt/OpenCode*.AppImage} flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+  #include <abstractions/audio>
+  #include <abstractions/ssl_certs>
+  #include <abstractions/user-tmp>
+  #include <abstractions/dbus-session-strict>
+  #include <abstractions/opencode.d/common>
+  #include <abstractions/opencode.d/desktop>
+  #include <abstractions/private-files.d/sensitive-files>
+  #include <local/opencode-desktop>
+
+  /{usr/bin/opencode,usr/bin/opencode-desktop,usr/bin/opencode-cli,usr/lib/opencode-desktop/opencode,opt/OpenCode/opencode} rix,
+  owner /{home/*/Applications,home/*/.local/bin,home/*/.local/share/applications}/opencode-desktop-linux-*.AppImage rix,
+  owner /{home/*/Applications,home/*/.local/bin,home/*/opt}/OpenCode*.AppImage rix,
+}
