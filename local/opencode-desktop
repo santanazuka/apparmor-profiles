@@ -1,0 +1,31 @@
+# Local additions to the OpenCode desktop profile.
+#
+# Everything you put here is re-read on every `apparmor_parser -r`.
+# Use this file over editing the main profile.
+#
+
+  # Project directories the bundled CLI/TUI works in.
+  #owner @{HOME}/projects/{,**} rwk,
+  #owner @{HOME}/code/{,**} rwk,
+
+  # Project folders (read/write for the files inside).
+  @{HOME}/{g,G}it rw,
+  @{HOME}/{g,G}it/{,**} rwk,
+  @{HOME}/{p,P}rojects rw,
+  @{HOME}/{p,P}rojects/{,**} rwk,
+
+  # Applications the desktop app launches to open files/links.
+  #/usr/bin/xdg-open rcx -> xdg-open,
+  #/usr/bin/xdg-open PUx,
+
+  # Type-1 AppImages (legacy, FUSE-based) need the userspace mount device.
+  # Modern type-2 AppImages (default) do not; uncomment only if required.
+  #/dev/fuse rw,
+
+  # Extra AppImage locations (e.g. ~/bin, ~/opt).
+  #owner @{HOME}/bin/*.AppImage mr,
+
+  # Block all webcam / video-capture access.
+  audit deny /dev/video[0-9]* rw,
+  audit deny /dev/media[0-9]* rw,
+  audit deny /dev/v4l/{,**} rw,

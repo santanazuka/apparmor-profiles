@@ -27,8 +27,10 @@ Local AppArmor profiles for selected applications, plus repository-owned abstrac
 | `mullvad-exclude` | Mullvad split-tunneling setuid launcher helper |
 | `mullvad-problem-report` | Mullvad diagnostic report collector/sender |
 | `protonvpn-app` | Proton VPN GTK desktop client |
+| `opencode` | OpenCode CLI/TUI coding agent (`~/.opencode/bin/opencode`) |
+| `opencode-desktop` | OpenCode desktop app + bundled CLI/TUI (`/usr/bin/opencode`) |
 
-`local/firefox` is shared by Firefox and Firefox ESR. Profile-specific helper and crash-reporter subprofiles stay in their main profile files.
+`local/firefox` is shared by Firefox and Firefox ESR. Profile-specific helper and crash-reporter subprofiles stay in their main profile files. `opencode` and `opencode-desktop` share `abstractions/opencode.d/*`.
 
 ## Usage
 
@@ -41,7 +43,7 @@ sudo ./sync.sh
 Reload a profile after editing it or its dependencies:
 
 ```sh
-sudo apparmor_parser -r /etc/apparmor.d/<profile>
+sudo apparmor_parser -r -T /etc/apparmor.d/<profile>
 ```
 
 Check loaded profiles:

@@ -1,0 +1,44 @@
+# OpenCode desktop (Tauri/WebKitGTK GUI + bundled CLI/TUI) rules.
+#
+
+  # X11 / Wayland
+  #include <abstractions/X>
+  #include <abstractions/wayland>
+  /tmp/.X11-unix/X[0-9]* rw,
+  owner @{HOME}/.Xauthority r,
+  owner /run/user/@{uid}/wayland-[0-9]* rw,
+  owner /run/user/@{uid}/wayland-proxy-[0-9]* rw,
+  owner /run/user/@{uid}/.mutter-Xwaylandrw.{,[0-9]+} rw,
+
+  # GPU / DRI and Mesa shader caches
+  #include <abstractions/mesa>
+  #include <abstractions/dri-enumerate>
+  /dev/dri/ r,
+  /dev/dri/card[0-9]* rw,
+  /dev/dri/renderD[0-9]* rw,
+  owner @{HOME}/.cache/mesa_shader_cache{,_db}/{,**} rwk,
+
+  # Desktop settings, theme, and icon caches.
+  owner /run/user/@{uid}/dconf/{,**} rwk,
+  owner @{HOME}/.config/dconf/ r,
+  owner @{HOME}/.config/dconf/user rwk,
+  owner @{HOME}/.config/gtk-3.0/{,**} r,
+  owner @{HOME}/.cache/gtk-3.0/{,**} rwk,
+  owner @{HOME}/.config/gtk-4.0/{,**} r,
+  owner @{HOME}/.cache/gtk-4.0/{,**} rwk,
+
+  # Desktop app settings (Tauri identifier ai.opencode.desktop).
+  owner @{HOME}/.config/ai.opencode.desktop/ r,
+  owner @{HOME}/.config/ai.opencode.desktop/{,**} rwk,
+
+  # Desktop-file / icon registration.
+  owner @{HOME}/.local/share/applications/{,**} rwk,
+  owner @{HOME}/.local/share/icons/{,**} rwk,
+
+  # AppImage runtime re-mounts and mmaps itself from its image file.
+  owner @{HOME}/Applications/opencode-desktop-linux-*.AppImage mr,
+  owner @{HOME}/.local/bin/opencode-desktop-linux-*.AppImage mr,
+  owner @{HOME}/.local/share/applications/opencode-desktop-linux-*.AppImage mr,
+  owner @{HOME}/Applications/OpenCode*.AppImage mr,
+  owner @{HOME}/.local/bin/OpenCode*.AppImage mr,
+  owner @{HOME}/opt/OpenCode*.AppImage mr,

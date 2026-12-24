@@ -1,0 +1,7 @@
+# OpenCode CLI (terminal UI) rules.
+#
+
+  # Controlling terminal and pseudo-terminals for the interactive TUI.
+  owner /dev/pts/[0-9]* rw,
+  /dev/ptmx rw,
+  /dev/tty rw,
