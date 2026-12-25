@@ -146,3 +146,7 @@
   # Journal and Audit files read by the bug-report log collector.
   /{run,var}/log/journal/{,**} r,
   /var/log/audit/audit.log r,
+
+  # Public suffix list
+  /usr/share/publicsuffix/ r,
+  /usr/share/publicsuffix/*.dat r,
